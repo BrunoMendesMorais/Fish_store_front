@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fish Store — Entrar</title>
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/reset.css">
+  <link rel="stylesheet" href="../../css/global.css">
+</head>
+<body>
+  <main class="page login">
+    <a class="back-link" href="../../index.html" aria-label="Voltar">
+      <img src="../../assets/icons/seta-voltar.svg" alt="">
+    </a>
+
+    <h1 class="login__title">Entrar</h1>
+
+    <section class="login__card">
+      <form class="login__form" id="login-form" novalidate>
+        <div class="field field--email">
+          <label class="field__label" for="email">Email</label>
+          <input class="field__input" id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+
+        <div class="field field--senha">
+          <label class="field__label" for="senha">Senha</label>
+          <input class="field__input" id="senha" name="senha" type="password" autocomplete="current-password" required>
+        </div>
+
+        <button class="btn login__submit" type="submit">Entrar</button>
+      </form>
+
+      <a class="login__signup" href="cadastro.html">não tenho cadastro</a>
+    </section>
+
+    <img class="login__art" src="../../assets/img/vara.png" alt="">
+  </main>
+
+  <script>
+    const form = document.getElementById("login-form");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const email = String(data.get("email") || "").trim();
+      const senha = String(data.get("senha") || "");
+      if (!email || !senha) return;
+    });
+  </script>
+</body>
+</html>
