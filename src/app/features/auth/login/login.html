@@ -1,11 +1,9 @@
 <main class="container">
-  <app-botao-voltar class="topo" rota="/" />
-
   <div class="auth">
     <h1 class="titulo-pagina auth__titulo">Entrar</h1>
 
     <div class="auth__envelope">
-      <div class="auth__caixa">
+      <form class="auth__caixa" (ngSubmit)="entrar()">
         <div class="campo campo--curto">
           <label for="login-email">Email</label>
           <input
@@ -13,6 +11,8 @@
             name="email"
             type="email"
             autocomplete="email"
+            [(ngModel)]="email"
+            required
           >
         </div>
 
@@ -23,13 +23,23 @@
             name="senha"
             type="password"
             autocomplete="current-password"
+            [(ngModel)]="senha"
+            required
           >
         </div>
 
-        <a class="botao botao--preto auth__botao" routerLink="/">Entrar</a>
-        <a class="auth__link" routerLink="/cadastro">não tenho cadastro</a>
-        <a class="auth__link auth__link--secundario" routerLink="/adm">Painel administrativo</a>
-      </div>
+        @if (erro) {
+          <p class="auth__erro" role="alert">{{ erro }}</p>
+        }
+
+        <button class="botao botao--preto auth__botao" type="submit">Entrar</button>
+        <a class="auth__link" routerLink="/cadastro">Criar conta de cliente</a>
+
+        <div class="auth__credenciais" aria-label="Contas de demonstração">
+          <p><strong>Cliente:</strong> cliente&#64;fishstore.com / cliente123</p>
+          <p><strong>Administrador:</strong> admin&#64;fishstore.com / admin123</p>
+        </div>
+      </form>
 
       <img class="auth__arte" src="images/logo.png" alt="">
     </div>

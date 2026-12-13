@@ -27,16 +27,19 @@ import { AdmListaProduto } from './features/adm/adm-lista-produto/adm-lista-prod
 import { ProdutoForm } from './features/produtos/produto-form/produto-form';
 import { AdmPedido } from './features/adm/adm-pedido/adm-pedido';
 import { AdmDetalhePedido } from './features/adm/adm-detalhe-pedido/adm-detalhe-pedido';
+import { administradorGuard, clienteGuard, visitanteGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   // Autenticação (tela cheia sem header/footer)
-  { path: 'login', component: Login, title: 'Fish Store — Entrar' },
-  { path: 'cadastro', component: CadastroUsuario, title: 'Fish Store — Cadastrar' },
+  { path: 'login', component: Login, canActivate: [visitanteGuard], title: 'Fish Store — Entrar' },
+  { path: 'cadastro', component: CadastroUsuario, canActivate: [visitanteGuard], title: 'Fish Store — Cadastrar' },
 
   // Área Pública e do Cliente
   {
     path: '',
     component: ClienteLayout,
+    canActivate: [clienteGuard],
+    canActivateChild: [clienteGuard],
     children: [
       { path: '', component: Home, title: 'Fish Store — Vitrine' },
       { path: 'produtos', component: ListaProdutos, title: 'Fish Store — Produtos' },
@@ -62,6 +65,8 @@ export const routes: Routes = [
   {
     path: 'adm',
     component: AdmLayout,
+    canActivate: [administradorGuard],
+    canActivateChild: [administradorGuard],
     children: [
       { path: '', component: AdmHome, title: 'Fish Store — Administração' },
       { path: 'lista-produto', component: AdmListaProduto, title: 'Fish Store — Gestão de Produtos' },

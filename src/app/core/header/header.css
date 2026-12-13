@@ -89,6 +89,19 @@
   object-fit: contain;
 }
 
+.cabecalho__sair {
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-pequena);
+}
+
+.cabecalho__sair:hover {
+  color: var(--cor-preto);
+  border-color: var(--cor-preto);
+}
+
 @media (max-width: 1023px) {
   .cabecalho__conteudo {
     min-height: 80px;

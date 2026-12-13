@@ -5,10 +5,10 @@
     <h1 class="titulo-pagina auth__titulo">Cadastrar</h1>
 
     <div class="auth__envelope">
-      <div class="auth__caixa">
+      <form class="auth__caixa" (ngSubmit)="cadastrar()">
         <div class="campo campo--curto">
           <label for="cad-nome">Nome</label>
-          <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="100">
+          <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="100" [(ngModel)]="nome" required>
         </div>
 
         <div class="campo">
@@ -20,22 +20,28 @@
             autocomplete="tel"
             maxlength="20"
             placeholder="55 99 9999-9999"
+            [(ngModel)]="telefone"
+            required
           >
         </div>
 
         <div class="campo">
           <label for="cad-email">Email</label>
-          <input id="cad-email" name="email" type="email" autocomplete="email" maxlength="150">
+          <input id="cad-email" name="email" type="email" autocomplete="email" maxlength="150" [(ngModel)]="email" required>
         </div>
 
         <div class="campo">
           <label for="cad-senha">Senha</label>
-          <input id="cad-senha" name="senha" type="password" autocomplete="new-password">
+          <input id="cad-senha" name="senha" type="password" autocomplete="new-password" minlength="6" [(ngModel)]="senha" required>
         </div>
 
-        <a class="botao botao--preto auth__botao" routerLink="/usuario">Cadastrar</a>
-        <a class="auth__link" routerLink="/login">já tenho cadastro</a>
-      </div>
+        @if (erro) {
+          <p class="auth__erro" role="alert">{{ erro }}</p>
+        }
+
+        <button class="botao botao--preto auth__botao" type="submit">Cadastrar</button>
+        <a class="auth__link" routerLink="/login">Já tenho cadastro</a>
+      </form>
 
       <img class="auth__arte" src="images/logo.png" alt="">
     </div>

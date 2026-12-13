@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -9,4 +10,14 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class Header {
   readonly tipo = input<'cliente' | 'adm'>('cliente');
+
+  constructor(
+    private readonly auth: AuthService,
+    private readonly router: Router,
+  ) {}
+
+  protected sair(): void {
+    this.auth.sair();
+    void this.router.navigateByUrl('/login');
+  }
 }

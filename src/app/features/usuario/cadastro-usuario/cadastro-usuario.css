@@ -54,6 +54,11 @@
   text-align: center;
 }
 
+.auth__erro {
+  color: var(--cor-erro);
+  text-align: center;
+}
+
 .auth__link:hover {
   text-decoration: underline;
 }
