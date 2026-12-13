@@ -4,5 +4,6 @@ export interface Usuario {
   nome: string;
   telefone: string;
   adm: boolean;
-  link_imagem?: string;
+  ativo?: boolean;
+  link_imagem?: string | null;
 }

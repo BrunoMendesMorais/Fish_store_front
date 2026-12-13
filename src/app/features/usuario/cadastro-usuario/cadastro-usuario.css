@@ -56,7 +56,13 @@
 
 .auth__erro {
   color: var(--cor-erro);
+  font-size: var(--fonte-pequena);
   text-align: center;
+}
+
+.auth__campo-erro {
+  color: var(--cor-erro);
+  font-size: var(--fonte-mini);
 }
 
 .auth__link:hover {

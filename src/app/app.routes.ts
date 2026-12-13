@@ -4,6 +4,9 @@ import { Routes } from '@angular/router';
 import { ClienteLayout } from './core/cliente-layout/cliente-layout';
 import { AdmLayout } from './core/adm-layout/adm-layout';
 
+// Guards
+import { administradorGuard, authGuard, visitanteGuard } from './core/auth/auth.guard';
+
 // Autenticação
 import { Login } from './features/auth/login/login';
 import { CadastroUsuario } from './features/usuario/cadastro-usuario/cadastro-usuario';
@@ -27,7 +30,6 @@ import { AdmListaProduto } from './features/adm/adm-lista-produto/adm-lista-prod
 import { ProdutoForm } from './features/produtos/produto-form/produto-form';
 import { AdmPedido } from './features/adm/adm-pedido/adm-pedido';
 import { AdmDetalhePedido } from './features/adm/adm-detalhe-pedido/adm-detalhe-pedido';
-import { administradorGuard, clienteGuard, visitanteGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   // Autenticação (tela cheia sem header/footer)
@@ -38,26 +40,26 @@ export const routes: Routes = [
   {
     path: '',
     component: ClienteLayout,
-    canActivate: [clienteGuard],
-    canActivateChild: [clienteGuard],
     children: [
+      // Vitrine pública (visitantes, clientes e admins podem navegar)
       { path: '', component: Home, title: 'Fish Store — Vitrine' },
       { path: 'produtos', component: ListaProdutos, title: 'Fish Store — Produtos' },
       { path: 'produtos/novo', redirectTo: '/adm/produtos/novo', pathMatch: 'full' },
       { path: 'produtos/:id/editar', redirectTo: '/adm/produtos/:id/editar', pathMatch: 'full' },
       { path: 'produtos/:id', component: ProdutoDetalhe, title: 'Fish Store — Detalhes do Produto' },
 
-      { path: 'usuario', component: PerfilUsuario, title: 'Fish Store — Meu Perfil' },
-      { path: 'usuario/enderecos', component: EnderecosLista, title: 'Fish Store — Endereços de Entrega' },
-      { path: 'usuario/enderecos/novo', component: EnderecoForm, title: 'Fish Store — Novo Endereço' },
-      { path: 'usuario/enderecos/:id/editar', component: EnderecoForm, title: 'Fish Store — Editar Endereço' },
+      // Rotas protegidas de usuário autenticado
+      { path: 'usuario', component: PerfilUsuario, canActivate: [authGuard], title: 'Fish Store — Meu Perfil' },
+      { path: 'usuario/enderecos', component: EnderecosLista, canActivate: [authGuard], title: 'Fish Store — Endereços de Entrega' },
+      { path: 'usuario/enderecos/novo', component: EnderecoForm, canActivate: [authGuard], title: 'Fish Store — Novo Endereço' },
+      { path: 'usuario/enderecos/:id/editar', component: EnderecoForm, canActivate: [authGuard], title: 'Fish Store — Editar Endereço' },
 
-      { path: 'carrinho', component: Carrinho, title: 'Fish Store — Carrinho' },
+      { path: 'carrinho', component: Carrinho, canActivate: [authGuard], title: 'Fish Store — Carrinho' },
 
-      { path: 'pedidos', component: PedidosLista, title: 'Fish Store — Histórico de Pedidos' },
-      { path: 'pedidos/novo', component: CheckoutPedido, title: 'Fish Store — Resumo do Pedido' },
-      { path: 'pedidos/confirmacao/:id', component: ConfirmacaoCompra, title: 'Fish Store — Compra Finalizada' },
-      { path: 'pedidos/:id', component: PedidoDetalhe, title: 'Fish Store — Detalhes do Pedido' },
+      { path: 'pedidos', component: PedidosLista, canActivate: [authGuard], title: 'Fish Store — Histórico de Pedidos' },
+      { path: 'pedidos/novo', component: CheckoutPedido, canActivate: [authGuard], title: 'Fish Store — Resumo do Pedido' },
+      { path: 'pedidos/confirmacao/:id', component: ConfirmacaoCompra, canActivate: [authGuard], title: 'Fish Store — Compra Finalizada' },
+      { path: 'pedidos/:id', component: PedidoDetalhe, canActivate: [authGuard], title: 'Fish Store — Detalhes do Pedido' },
     ],
   },
 

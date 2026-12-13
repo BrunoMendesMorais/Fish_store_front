@@ -10,16 +10,19 @@ import { LojaService } from '../loja/loja.service';
   styleUrl: './header.css',
 })
 export class Header {
-  readonly tipo = input<'cliente' | 'adm'>('cliente');
-  protected readonly quantidadeCarrinho = inject(LojaService).quantidadeCarrinho;
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly loja = inject(LojaService);
 
-  constructor(
-    private readonly auth: AuthService,
-    private readonly router: Router,
-  ) {}
+  readonly tipo = input<'cliente' | 'adm'>('cliente');
+
+  protected readonly autenticado = this.auth.autenticado;
+  protected readonly isAdmin = this.auth.isAdmin;
+  protected readonly quantidadeCarrinho = this.loja.quantidadeCarrinho;
 
   protected sair(): void {
-    this.auth.sair();
-    void this.router.navigateByUrl('/login');
+    this.auth.logout().subscribe(() => {
+      void this.router.navigateByUrl('/login');
+    });
   }
 }

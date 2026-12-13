@@ -1,24 +1,31 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService, PerfilAcesso } from './auth.service';
+import { AuthService } from './auth.service';
 
-const exigirPerfil = (perfilNecessario: PerfilAcesso): CanActivateFn => () => {
+export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const usuario = auth.usuario();
-
-  if (!usuario) return router.parseUrl('/login');
-  if (usuario.perfil === perfilNecessario) return true;
-
-  return router.parseUrl(auth.rotaInicial);
+  return auth.autenticado() ? true : router.createUrlTree(['/login']);
 };
 
-export const clienteGuard = exigirPerfil('cliente');
-export const administradorGuard = exigirPerfil('adm');
+export const clienteGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.autenticado()) return router.createUrlTree(['/login']);
+  return !auth.isAdmin() ? true : router.createUrlTree(['/adm']);
+};
+
+export const administradorGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.autenticado()) return router.createUrlTree(['/login']);
+  return auth.isAdmin() ? true : router.createUrlTree(['/']);
+};
+
+export const adminGuard: CanActivateFn = administradorGuard;
 
 export const visitanteGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-
-  return auth.usuario() ? router.parseUrl(auth.rotaInicial) : true;
+  return auth.autenticado() ? router.createUrlTree([auth.rotaInicial]) : true;
 };

@@ -1,10 +1,16 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LojaService } from '../../../core/loja/loja.service';
+import { ApiErroResposta } from '../../../model/apiErro';
+import { Usuario } from '../../../model/usuario';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 import { EnderecoCard } from '../../enderecos/endereco-card/endereco-card';
+
+const EXTENSOES_PERMITIDAS = ['.jpg', '.jpeg', '.png', '.webp'];
+const MIMES_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
   selector: 'app-perfil-usuario',
@@ -14,13 +20,11 @@ import { EnderecoCard } from '../../enderecos/endereco-card/endereco-card';
 })
 export class PerfilUsuario implements OnInit {
   private readonly loja = inject(LojaService);
-
-  constructor(
-    private readonly auth: AuthService,
-    private readonly router: Router,
-  ) {}
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   protected readonly editandoDados = signal(false);
+  protected readonly salvandoPerfil = signal(false);
   protected readonly erroPerfil = signal('');
   protected nomeEditavel = '';
   protected telefoneEditavel = '';
@@ -32,13 +36,17 @@ export class PerfilUsuario implements OnInit {
     void this.loja.carregarEnderecos();
   }
 
-  protected get usuario() {
-    return this.auth.usuario() ?? {
-      nome: '',
-      email: '',
-      telefone: '',
-      perfil: 'cliente' as const,
-    };
+  protected get usuario(): Usuario {
+    return (
+      this.auth.usuario() ?? {
+        id_cliente: 0,
+        nome: '',
+        email: '',
+        telefone: '',
+        adm: false,
+        link_imagem: null,
+      }
+    );
   }
 
   protected iniciarEdicao(): void {
@@ -49,12 +57,32 @@ export class PerfilUsuario implements OnInit {
   }
 
   protected salvarPerfil(): void {
-    if (!this.nomeEditavel.trim() || !this.telefoneEditavel.trim()) {
-      this.erroPerfil.set('Informe seu nome e telefone.');
+    const nome = this.nomeEditavel.trim();
+    const telefone = this.telefoneEditavel.trim();
+    const digitos = telefone.replace(/\D/g, '');
+
+    if (!nome || nome.length > 100) {
+      this.erroPerfil.set('Informe um nome válido (até 100 caracteres).');
       return;
     }
-    this.auth.atualizarPerfil(this.nomeEditavel, this.telefoneEditavel);
-    this.editandoDados.set(false);
+
+    if (telefone.length > 20 || digitos.length !== 12) {
+      this.erroPerfil.set('O telefone deve conter exatamente 12 dígitos numéricos (ex.: 55 99 9999-9999).');
+      return;
+    }
+
+    this.salvandoPerfil.set(true);
+    this.erroPerfil.set('');
+    this.auth.atualizarPerfil(nome, telefone).subscribe({
+      next: () => {
+        this.salvandoPerfil.set(false);
+        this.editandoDados.set(false);
+      },
+      error: (err: unknown) => {
+        this.salvandoPerfil.set(false);
+        this.erroPerfil.set(this.extrairMensagemErro(err, 'Não foi possível atualizar o perfil.'));
+      },
+    });
   }
 
   protected removerEndereco(idEndereco: number): void {
@@ -62,25 +90,47 @@ export class PerfilUsuario implements OnInit {
   }
 
   protected alterarImagem(evento: Event): void {
-    const arquivo = (evento.target as HTMLInputElement).files?.[0];
+    const input = evento.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    input.value = '';
     if (!arquivo) return;
-    if (!arquivo.type.startsWith('image/') || arquivo.size > 2 * 1024 * 1024) {
-      this.erroPerfil.set('Escolha uma imagem de até 2 MB.');
+
+    const nomeLower = arquivo.name.toLowerCase();
+    const extensaoValida = EXTENSOES_PERMITIDAS.some((ext) => nomeLower.endsWith(ext));
+    const mimeValido = MIMES_PERMITIDOS.includes(arquivo.type);
+
+    if (!extensaoValida || !mimeValido) {
+      this.erroPerfil.set('Formato inválido. Use apenas .jpg, .jpeg, .png ou .webp.');
       return;
     }
 
-    const leitor = new FileReader();
-    leitor.onload = () => {
-      if (typeof leitor.result === 'string') {
-        this.auth.atualizarImagem(leitor.result);
-        this.erroPerfil.set('');
-      }
-    };
-    leitor.readAsDataURL(arquivo);
+    if (arquivo.size > 2 * 1024 * 1024) {
+      this.erroPerfil.set('A imagem deve ter no máximo 2 MB.');
+      return;
+    }
+
+    this.erroPerfil.set('');
+    this.auth.enviarImagemPerfil(arquivo).subscribe({
+      error: (err: unknown) => {
+        this.erroPerfil.set(this.extrairMensagemErro(err, 'Não foi possível enviar a foto de perfil.'));
+      },
+    });
   }
 
   protected sair(): void {
-    this.auth.sair();
-    void this.router.navigateByUrl('/login');
+    this.auth.logout().subscribe(() => {
+      void this.router.navigateByUrl('/login');
+    });
+  }
+
+  private extrairMensagemErro(err: unknown, fallback: string): string {
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 0) return 'Não foi possível conectar à API.';
+      const corpo = err.error as ApiErroResposta | null | undefined;
+      if (typeof corpo?.mensagem === 'string' && corpo.mensagem.trim()) {
+        return corpo.mensagem;
+      }
+    }
+    return fallback;
   }
 }

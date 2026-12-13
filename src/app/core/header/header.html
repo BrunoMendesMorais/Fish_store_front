@@ -43,7 +43,7 @@
       @if (tipo() === 'cliente') {
         <a class="cabecalho__icone" routerLink="/carrinho" title="Carrinho" aria-label="Carrinho de compras">
           <img src="images/icons/carrinho.png" alt="">
-          @if (quantidadeCarrinho() > 0) {
+          @if (autenticado() && quantidadeCarrinho() > 0) {
             <span class="cabecalho__contador">{{ quantidadeCarrinho() }}</span>
           }
         </a>
@@ -51,15 +51,35 @@
           <img src="images/icons/historico.png" alt="">
         </a>
       }
-      <a
-        class="cabecalho__avatar"
-        [routerLink]="tipo() === 'adm' ? '/' : '/usuario'"
-        [title]="tipo() === 'adm' ? 'Voltar para a loja' : 'Meu perfil'"
-        [attr.aria-label]="tipo() === 'adm' ? 'Voltar para a loja' : 'Meu perfil'"
-      >
-        <img src="images/icons/usuario.png" alt="">
-      </a>
-      <button class="cabecalho__sair" type="button" (click)="sair()">Sair</button>
+
+      @if (tipo() === 'adm') {
+        <a
+          class="cabecalho__avatar"
+          routerLink="/"
+          title="Voltar para a loja"
+          aria-label="Voltar para a loja"
+        >
+          <img src="images/icons/usuario.png" alt="">
+        </a>
+      } @else if (autenticado()) {
+        @if (isAdmin()) {
+          <a class="cabecalho__sair" routerLink="/adm">Painel ADM</a>
+        }
+        <a
+          class="cabecalho__avatar"
+          routerLink="/usuario"
+          title="Meu perfil"
+          aria-label="Meu perfil"
+        >
+          <img src="images/icons/usuario.png" alt="">
+        </a>
+      } @else {
+        <a class="cabecalho__sair" routerLink="/login">Entrar</a>
+      }
+
+      @if (autenticado()) {
+        <button class="cabecalho__sair" type="button" (click)="sair()">Sair</button>
+      }
     </div>
   </div>
 </header>

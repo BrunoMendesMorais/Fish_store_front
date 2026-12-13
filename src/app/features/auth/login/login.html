@@ -1,44 +1,50 @@
 <main class="container">
+  <app-botao-voltar class="topo" rota="/" />
+
   <div class="auth">
     <h1 class="titulo-pagina auth__titulo">Entrar</h1>
 
     <div class="auth__envelope">
-      <form class="auth__caixa" (ngSubmit)="entrar()">
+      <form class="auth__caixa" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        @if (avisoMotivo(); as aviso) {
+          <p class="auth__erro" role="alert">{{ aviso }}</p>
+        }
+
         <div class="campo campo--curto">
           <label for="login-email">Email</label>
           <input
             id="login-email"
-            name="email"
             type="email"
             autocomplete="email"
-            [(ngModel)]="email"
-            required
+            maxlength="150"
+            formControlName="email"
           >
+          @if (erroCampo('email'); as msg) {
+            <span class="auth__campo-erro" role="alert">{{ msg }}</span>
+          }
         </div>
 
         <div class="campo">
           <label for="login-senha">Senha</label>
           <input
             id="login-senha"
-            name="senha"
             type="password"
             autocomplete="current-password"
-            [(ngModel)]="senha"
-            required
+            formControlName="senha"
           >
+          @if (erroCampo('senha'); as msg) {
+            <span class="auth__campo-erro" role="alert">{{ msg }}</span>
+          }
         </div>
 
-        @if (erro) {
-          <p class="auth__erro" role="alert">{{ erro }}</p>
+        @if (erroGeral(); as msgGeral) {
+          <p class="auth__erro" role="alert">{{ msgGeral }}</p>
         }
 
-        <button class="botao botao--preto auth__botao" type="submit">Entrar</button>
-        <a class="auth__link" routerLink="/cadastro">Criar conta de cliente</a>
-
-        <div class="auth__credenciais" aria-label="Contas de demonstração">
-          <p><strong>Cliente:</strong> cliente&#64;fishstore.com / cliente123</p>
-          <p><strong>Administrador:</strong> admin&#64;fishstore.com / admin123</p>
-        </div>
+        <button class="botao botao--preto auth__botao" type="submit" [disabled]="carregando()">
+          {{ carregando() ? 'Entrando...' : 'Entrar' }}
+        </button>
+        <a class="auth__link" routerLink="/cadastro">não tenho cadastro</a>
       </form>
 
       <img class="auth__arte" src="images/logo.png" alt="">

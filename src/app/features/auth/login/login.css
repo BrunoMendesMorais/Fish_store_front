@@ -54,21 +54,15 @@
   text-align: center;
 }
 
-.auth__link--secundario {
-  font-size: var(--fonte-mini);
-  color: var(--cor-texto-suave);
-}
-
 .auth__erro {
   color: var(--cor-erro);
+  font-size: var(--fonte-pequena);
   text-align: center;
 }
 
-.auth__credenciais {
-  align-self: center;
-  color: var(--cor-texto-suave);
+.auth__campo-erro {
+  color: var(--cor-erro);
   font-size: var(--fonte-mini);
-  text-align: center;
 }
 
 .auth__link:hover {
