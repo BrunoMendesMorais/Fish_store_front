@@ -1,17 +1,29 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, effect, inject, Injectable, signal, type WritableSignal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { Categoria } from '../../model/categoria';
 import { Compra } from '../../model/compra';
 import { EnderecoCliente } from '../../model/enderecoCliente';
 import { ItemCarrinho } from '../../model/itemCarrinho';
 import { Produto } from '../../model/produto';
+import {
+  IMAGEM_PADRAO_PRODUTO,
+  normalizarCompra,
+  normalizarProduto,
+  resolverUrlMidia,
+} from '../../shared/utils/erros-api';
 import { AuthService } from '../auth/auth.service';
 
 export interface ResumoCarrinho {
   subtotal: number;
   desconto: number;
   total: number;
+}
+
+export interface CompraDireta {
+  produto: Produto;
+  quantidade: number;
 }
 
 interface ItemCarrinhoApi {
@@ -31,14 +43,11 @@ interface ItemCarrinhoApi {
   url_img: string;
 }
 
-const API_BASE_URL = 'http://localhost:3000/api';
-const REQUISICAO_PRIVADA = { withCredentials: true };
-const IMAGEM_PADRAO = 'images/produtos/produto-vara.png';
-
 @Injectable({ providedIn: 'root' })
 export class LojaService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
+  private readonly apiUrl = environment.apiUrl;
   private clienteAtivo: number | null = null;
   private carregamentoEnderecosPendente: Promise<void> | null = null;
   private idProdutoSemelhantesAtivo = 0;
@@ -49,6 +58,7 @@ export class LojaService {
   readonly produtosSemelhantes = signal<Produto[]>([]);
   readonly categorias = signal<Categoria[]>([]);
   readonly carrinho = signal<ItemCarrinho[]>([]);
+  readonly compraDireta = signal<CompraDireta | null>(null);
   readonly enderecos = signal<EnderecoCliente[]>([]);
   readonly pedidos = signal<Compra[]>([]);
   readonly enderecoSelecionadoId = signal<number | null>(null);
@@ -75,16 +85,33 @@ export class LojaService {
     this.carrinho().filter((item) => item.selecionado && !item.indisponivel),
   );
 
+  readonly itensCheckout = computed<ItemCarrinho[]>(() => {
+    const direta = this.compraDireta();
+    if (direta) {
+      return [
+        {
+          id_item: -direta.produto.id_produto,
+          produto: direta.produto,
+          quantidade: direta.quantidade,
+          selecionado: true,
+          indisponivel: false,
+        },
+      ];
+    }
+    return this.itensSelecionados();
+  });
+
   readonly quantidadeCarrinho = computed(() =>
     this.carrinho().reduce((soma, item) => soma + item.quantidade, 0),
   );
 
-  readonly resumoCarrinho = computed<ResumoCarrinho>(() => {
-    const itens = this.itensSelecionados();
-    const subtotal = itens.reduce((soma, item) => soma + item.produto.preco_unidade * item.quantidade, 0);
-    const total = itens.reduce((soma, item) => soma + item.produto.preco_final_unidade * item.quantidade, 0);
-    return { subtotal, desconto: Math.max(subtotal - total, 0), total };
-  });
+  readonly resumoCarrinho = computed<ResumoCarrinho>(() =>
+    this.calcularResumo(this.itensSelecionados()),
+  );
+
+  readonly resumoCheckout = computed<ResumoCarrinho>(() =>
+    this.calcularResumo(this.itensCheckout()),
+  );
 
   readonly todosSelecionados = computed(() => {
     const disponiveis = this.carrinho().filter((item) => !item.indisponivel);
@@ -114,6 +141,18 @@ export class LojaService {
     return this.produtos().find((produto) => produto.id_produto === id);
   }
 
+  iniciarCompraDireta(produto: Produto, quantidade = 1): void {
+    this.erroPedidos.set(null);
+    this.compraDireta.set({
+      produto: normalizarProduto(produto),
+      quantidade: Math.max(1, Math.floor(quantidade)),
+    });
+  }
+
+  limparCompraDireta(): void {
+    this.compraDireta.set(null);
+  }
+
   async carregarProdutos(): Promise<void> {
     if (this.carregandoProdutos()) return;
 
@@ -121,8 +160,8 @@ export class LojaService {
     this.carregandoProdutos.set(true);
     this.erroProdutos.set(null);
     try {
-      const produtos = await firstValueFrom(this.http.get<Produto[]>(`${API_BASE_URL}/produtos`));
-      this.produtos.set(Array.isArray(produtos) ? produtos : []);
+      const produtos = await firstValueFrom(this.http.get<Produto[]>(`${this.apiUrl}/produtos`));
+      this.produtos.set(Array.isArray(produtos) ? produtos.map(normalizarProduto) : []);
     } catch (erro) {
       this.produtos.set([]);
       this.erroProdutos.set(this.mensagemErro(erro, 'Não foi possível carregar os produtos.'));
@@ -138,7 +177,7 @@ export class LojaService {
     this.carregandoCategorias.set(true);
     this.erroCategorias.set(null);
     try {
-      const categorias = await firstValueFrom(this.http.get<Categoria[]>(`${API_BASE_URL}/categorias`));
+      const categorias = await firstValueFrom(this.http.get<Categoria[]>(`${this.apiUrl}/categorias`));
       this.categorias.set(Array.isArray(categorias) ? categorias : []);
     } catch (erro) {
       this.categorias.set([]);
@@ -154,9 +193,10 @@ export class LojaService {
     this.carregandoProduto.set(true);
     this.erroProduto.set(null);
     try {
-      const produto = await firstValueFrom(
-        this.http.get<Produto>(`${API_BASE_URL}/produtos/${idProduto}`),
+      const resposta = await firstValueFrom(
+        this.http.get<Produto>(`${this.apiUrl}/produtos/${idProduto}`),
       );
+      const produto = normalizarProduto(resposta);
       this.produtos.update((atuais) => [
         produto,
         ...atuais.filter((atual) => atual.id_produto !== produto.id_produto),
@@ -180,10 +220,12 @@ export class LojaService {
     this.carregandoSemelhantes.set(true);
     try {
       const semelhantes = await firstValueFrom(
-        this.http.get<Produto[]>(`${API_BASE_URL}/produtos/${idProduto}/semelhantes`),
+        this.http.get<Produto[]>(`${this.apiUrl}/produtos/${idProduto}/semelhantes`),
       );
       if (this.idProdutoSemelhantesAtivo === idProduto) {
-        this.produtosSemelhantes.set(Array.isArray(semelhantes) ? semelhantes : []);
+        this.produtosSemelhantes.set(
+          Array.isArray(semelhantes) ? semelhantes.map(normalizarProduto) : [],
+        );
       }
     } catch {
       if (this.idProdutoSemelhantesAtivo === idProduto) this.produtosSemelhantes.set([]);
@@ -203,10 +245,7 @@ export class LojaService {
     this.erroCarrinho.set(null);
     try {
       const resposta = await firstValueFrom(
-        this.http.get<ItemCarrinhoApi[]>(
-          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens`,
-          REQUISICAO_PRIVADA,
-        ),
+        this.http.get<ItemCarrinhoApi[]>(`${this.apiUrl}/usuario/${clienteId}/carrinho/itens`),
       );
       const selecaoAtual = new Map(this.carrinho().map((item) => [item.id_item, item.selecionado]));
       this.carrinho.set(
@@ -230,11 +269,10 @@ export class LojaService {
     this.erroCarrinho.set(null);
     try {
       const item = await firstValueFrom(
-        this.http.post<ItemCarrinhoApi>(
-          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens`,
-          { id_produto: idProduto, quantidade },
-          REQUISICAO_PRIVADA,
-        ),
+        this.http.post<ItemCarrinhoApi>(`${this.apiUrl}/usuario/${clienteId}/carrinho/itens`, {
+          id_produto: idProduto,
+          quantidade,
+        }),
       );
       if (item && typeof item.id_item === 'number') {
         this.carrinho.update((atuais) => {
@@ -260,14 +298,12 @@ export class LojaService {
     this.alterandoCarrinho.set(true);
     this.erroCarrinho.set(null);
     try {
-      await firstValueFrom(
-        this.http.patch<void>(
-          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens/${idItem}`,
-          { quantidade: Math.max(1, Math.floor(quantidade)) },
-          REQUISICAO_PRIVADA,
-        ),
-      );
       const quantidadeAtualizada = Math.max(1, Math.floor(quantidade));
+      await firstValueFrom(
+        this.http.patch<void>(`${this.apiUrl}/usuario/${clienteId}/carrinho/itens/${idItem}`, {
+          quantidade: quantidadeAtualizada,
+        }),
+      );
       this.carrinho.update((itens) =>
         itens.map((item) =>
           item.id_item === idItem ? { ...item, quantidade: quantidadeAtualizada } : item,
@@ -304,10 +340,7 @@ export class LojaService {
     this.erroCarrinho.set(null);
     try {
       await firstValueFrom(
-        this.http.delete<void>(
-          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens/${idItem}`,
-          REQUISICAO_PRIVADA,
-        ),
+        this.http.delete<void>(`${this.apiUrl}/usuario/${clienteId}/carrinho/itens/${idItem}`),
       );
       this.carrinho.update((itens) => itens.filter((item) => item.id_item !== idItem));
     } catch (erro) {
@@ -348,10 +381,7 @@ export class LojaService {
     this.erroEnderecos.set(null);
     try {
       const resposta = await firstValueFrom(
-        this.http.get<EnderecoCliente[]>(
-          `${API_BASE_URL}/clientes/${clienteId}/enderecos`,
-          REQUISICAO_PRIVADA,
-        ),
+        this.http.get<EnderecoCliente[]>(`${this.apiUrl}/clientes/${clienteId}/enderecos`),
       );
       const enderecos = Array.isArray(resposta) ? resposta : [];
       this.enderecos.set(enderecos);
@@ -385,11 +415,7 @@ export class LojaService {
     try {
       if (endereco.id_endereco > 0) {
         await firstValueFrom(
-          this.http.put<void>(
-            `${API_BASE_URL}/clientes/${clienteId}/enderecos/${endereco.id_endereco}`,
-            corpo,
-            REQUISICAO_PRIVADA,
-          ),
+          this.http.put<void>(`${this.apiUrl}/clientes/${clienteId}/enderecos/${endereco.id_endereco}`, corpo),
         );
         this.enderecos.update((enderecos) =>
           enderecos.map((atual) =>
@@ -400,11 +426,7 @@ export class LojaService {
       }
 
       const criado = await firstValueFrom(
-        this.http.post<EnderecoCliente>(
-          `${API_BASE_URL}/clientes/${clienteId}/enderecos`,
-          corpo,
-          REQUISICAO_PRIVADA,
-        ),
+        this.http.post<EnderecoCliente>(`${this.apiUrl}/clientes/${clienteId}/enderecos`, corpo),
       );
       this.enderecos.update((enderecos) => [...enderecos, criado]);
       if (this.enderecoSelecionadoId() === null) this.enderecoSelecionadoId.set(criado.id_endereco);
@@ -424,10 +446,7 @@ export class LojaService {
     this.erroEnderecos.set(null);
     try {
       await firstValueFrom(
-        this.http.delete<void>(
-          `${API_BASE_URL}/clientes/${clienteId}/enderecos/${idEndereco}`,
-          REQUISICAO_PRIVADA,
-        ),
+        this.http.delete<void>(`${this.apiUrl}/clientes/${clienteId}/enderecos/${idEndereco}`),
       );
       const enderecos = this.enderecos().filter((item) => item.id_endereco !== idEndereco);
       this.enderecos.set(enderecos);
@@ -444,7 +463,8 @@ export class LojaService {
     if (clienteId === null) return null;
 
     const endereco = this.enderecoSelecionado();
-    const itens = this.itensSelecionados();
+    const direta = this.compraDireta();
+    const itens = this.itensCheckout();
     if (!endereco || itens.length === 0) {
       this.erroPedidos.set('Selecione um endereço e pelo menos um produto para finalizar a compra.');
       return null;
@@ -453,23 +473,28 @@ export class LojaService {
     this.finalizandoCompra.set(true);
     this.erroPedidos.set(null);
     try {
-      const compra = await firstValueFrom(
-        this.http.post<Compra>(
-          `${API_BASE_URL}/usuario/${clienteId}/compras`,
-          {
+      const compra = normalizarCompra(
+        await firstValueFrom(
+          this.http.post<Compra>(`${this.apiUrl}/usuario/${clienteId}/compras`, {
             id_endereco: endereco.id_endereco,
             itens: itens.map((item) => ({
               id_produto: item.produto.id_produto,
               quantidade: item.quantidade,
             })),
-            origem_carrinho: true,
-          },
-          REQUISICAO_PRIVADA,
+            origem_carrinho: !direta,
+          }),
         ),
       );
-      this.pedidos.update((pedidos) => [compra, ...pedidos.filter((pedido) => pedido.id_compra !== compra.id_compra)]);
+      this.pedidos.update((pedidos) => [
+        compra,
+        ...pedidos.filter((pedido) => pedido.id_compra !== compra.id_compra),
+      ]);
       this.enderecoSelecionadoId.set(null);
-      await this.carregarCarrinho();
+      if (direta) {
+        this.limparCompraDireta();
+      } else {
+        await this.carregarCarrinho();
+      }
       await this.carregarProdutos();
       return compra;
     } catch (erro) {
@@ -491,9 +516,9 @@ export class LojaService {
     this.erroPedidos.set(null);
     try {
       const resposta = await firstValueFrom(
-        this.http.get<Compra[]>(`${API_BASE_URL}/usuario/${clienteId}/compras`, REQUISICAO_PRIVADA),
+        this.http.get<Compra[]>(`${this.apiUrl}/usuario/${clienteId}/compras`),
       );
-      this.pedidos.set(Array.isArray(resposta) ? resposta : []);
+      this.pedidos.set(Array.isArray(resposta) ? resposta.map(normalizarCompra) : []);
     } catch (erro) {
       this.pedidos.set([]);
       this.erroPedidos.set(this.mensagemErro(erro, 'Não foi possível carregar os pedidos.'));
@@ -509,11 +534,8 @@ export class LojaService {
     this.carregandoPedido.set(true);
     this.erroPedidos.set(null);
     try {
-      const compra = await firstValueFrom(
-        this.http.get<Compra>(
-          `${API_BASE_URL}/usuario/${clienteId}/compras/${idCompra}`,
-          REQUISICAO_PRIVADA,
-        ),
+      const compra = normalizarCompra(
+        await firstValueFrom(this.http.get<Compra>(`${this.apiUrl}/usuario/${clienteId}/compras/${idCompra}`)),
       );
       this.pedidos.update((pedidos) => [
         compra,
@@ -534,11 +556,9 @@ export class LojaService {
 
     this.erroPedidos.set(null);
     try {
-      const compra = await firstValueFrom(
-        this.http.patch<Compra>(
-          `${API_BASE_URL}/usuario/${clienteId}/compras/${idCompra}/cancelamento`,
-          {},
-          REQUISICAO_PRIVADA,
+      const compra = normalizarCompra(
+        await firstValueFrom(
+          this.http.patch<Compra>(`${this.apiUrl}/usuario/${clienteId}/compras/${idCompra}/cancelamento`, {}),
         ),
       );
       this.pedidos.update((pedidos) => [
@@ -553,9 +573,16 @@ export class LojaService {
     }
   }
 
+  private calcularResumo(itens: readonly ItemCarrinho[]): ResumoCarrinho {
+    const subtotal = itens.reduce((soma, item) => soma + item.produto.preco_unidade * item.quantidade, 0);
+    const total = itens.reduce((soma, item) => soma + item.produto.preco_final_unidade * item.quantidade, 0);
+    return { subtotal, desconto: Math.max(subtotal - total, 0), total };
+  }
+
   private mapearItemCarrinho(item: ItemCarrinhoApi, selecionado: boolean): ItemCarrinho {
     const produtoExistente = this.produtoPorId(item.id_produto);
-    const urlImagem = item.url_img || produtoExistente?.imagens[0]?.url_img || IMAGEM_PADRAO;
+    const urlImagem =
+      resolverUrlMidia(item.url_img) || produtoExistente?.imagens[0]?.url_img || IMAGEM_PADRAO_PRODUTO;
     const imagens = produtoExistente?.imagens.length
       ? produtoExistente.imagens
       : [{ id_img_produto: item.id_produto, id_produto: item.id_produto, url_img: urlImagem, capa: true }];
@@ -586,12 +613,12 @@ export class LojaService {
     const clienteId = this.idClienteDaSessao();
     if (clienteId !== null) return clienteId;
 
-    erro.set('A sessão ainda não está conectada à API. Integre o login para usar este recurso.');
+    erro.set('Faça login para continuar.');
     return null;
   }
 
   private idClienteDaSessao(): number | null {
-    const usuario = this.auth.usuario() as { id_cliente?: unknown } | null;
+    const usuario = this.auth.usuario();
     const idCliente = usuario?.id_cliente;
     return typeof idCliente === 'number' && idCliente > 0 ? idCliente : null;
   }
@@ -607,6 +634,7 @@ export class LojaService {
 
   private limparDadosCliente(): void {
     this.carrinho.set([]);
+    this.compraDireta.set(null);
     this.enderecos.set([]);
     this.pedidos.set([]);
     this.enderecoSelecionadoId.set(null);

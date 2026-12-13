@@ -7,10 +7,8 @@ import { LojaService } from '../../../core/loja/loja.service';
 import { ApiErroResposta } from '../../../model/apiErro';
 import { Usuario } from '../../../model/usuario';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
+import { validarArquivoImagem } from '../../../shared/utils/imagem-validacao';
 import { EnderecoCard } from '../../enderecos/endereco-card/endereco-card';
-
-const EXTENSOES_PERMITIDAS = ['.jpg', '.jpeg', '.png', '.webp'];
-const MIMES_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 
 @Component({
   selector: 'app-perfil-usuario',
@@ -25,6 +23,7 @@ export class PerfilUsuario implements OnInit {
 
   protected readonly editandoDados = signal(false);
   protected readonly salvandoPerfil = signal(false);
+  protected readonly enviandoImagem = signal(false);
   protected readonly erroPerfil = signal('');
   protected nomeEditavel = '';
   protected telefoneEditavel = '';
@@ -95,24 +94,37 @@ export class PerfilUsuario implements OnInit {
     input.value = '';
     if (!arquivo) return;
 
-    const nomeLower = arquivo.name.toLowerCase();
-    const extensaoValida = EXTENSOES_PERMITIDAS.some((ext) => nomeLower.endsWith(ext));
-    const mimeValido = MIMES_PERMITIDOS.includes(arquivo.type);
-
-    if (!extensaoValida || !mimeValido) {
-      this.erroPerfil.set('Formato inválido. Use apenas .jpg, .jpeg, .png ou .webp.');
-      return;
-    }
-
-    if (arquivo.size > 2 * 1024 * 1024) {
-      this.erroPerfil.set('A imagem deve ter no máximo 2 MB.');
+    const erroValidacao = validarArquivoImagem(arquivo);
+    if (erroValidacao) {
+      this.erroPerfil.set(erroValidacao);
       return;
     }
 
     this.erroPerfil.set('');
+    this.enviandoImagem.set(true);
     this.auth.enviarImagemPerfil(arquivo).subscribe({
+      next: () => {
+        this.enviandoImagem.set(false);
+      },
       error: (err: unknown) => {
+        this.enviandoImagem.set(false);
         this.erroPerfil.set(this.extrairMensagemErro(err, 'Não foi possível enviar a foto de perfil.'));
+      },
+    });
+  }
+
+  protected removerImagem(): void {
+    if (!this.usuario.link_imagem || this.enviandoImagem()) return;
+
+    this.erroPerfil.set('');
+    this.enviandoImagem.set(true);
+    this.auth.removerImagemPerfil().subscribe({
+      next: () => {
+        this.enviandoImagem.set(false);
+      },
+      error: (err: unknown) => {
+        this.enviandoImagem.set(false);
+        this.erroPerfil.set(this.extrairMensagemErro(err, 'Não foi possível remover a foto de perfil.'));
       },
     });
   }

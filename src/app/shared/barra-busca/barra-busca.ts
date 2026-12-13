@@ -37,6 +37,7 @@ export class BarraBusca {
 
   protected alternarCategoria(idCategoria: number): void {
     this.categoriaSelecionada.update((atual) => (atual === idCategoria ? null : idCategoria));
+    this.buscar();
   }
 
   protected buscar(): void {

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
+import { AuthService } from '../../../core/auth/auth.service';
 import { LojaService } from '../../../core/loja/loja.service';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 import { PrecoBrlPipe } from '../../../shared/pipes/preco-brl-pipe';
@@ -16,6 +17,7 @@ import { CardProduto } from '../card-produto/card-produto';
 export class ProdutoDetalhe {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly loja = inject(LojaService);
 
   private readonly idRota = toSignal(
@@ -64,16 +66,26 @@ export class ProdutoDetalhe {
   }
 
   protected async adicionarAoCarrinho(): Promise<void> {
+    if (!this.auth.autenticado()) {
+      void this.router.navigateByUrl('/login');
+      return;
+    }
+
     const produto = this.produto();
     if (!produto) return;
     const adicionado = await this.loja.adicionarAoCarrinho(produto.id_produto);
     this.mensagemCarrinho.set(adicionado ? 'Produto adicionado ao carrinho.' : '');
   }
 
-  protected async comprarAgora(): Promise<void> {
+  protected comprarAgora(): void {
+    if (!this.auth.autenticado()) {
+      void this.router.navigateByUrl('/login');
+      return;
+    }
+
     const produto = this.produto();
     if (!produto) return;
-    const adicionado = await this.loja.adicionarAoCarrinho(produto.id_produto);
-    if (adicionado) void this.router.navigateByUrl('/pedidos/novo');
+    this.loja.iniciarCompraDireta(produto, 1);
+    void this.router.navigateByUrl('/pedidos/novo');
   }
 }

@@ -67,11 +67,12 @@
         }
         <a
           class="cabecalho__avatar"
+          [class.cabecalho__avatar--foto]="!!usuario()?.link_imagem"
           routerLink="/usuario"
           title="Meu perfil"
           aria-label="Meu perfil"
         >
-          <img src="images/icons/usuario.png" alt="">
+          <img [src]="usuario()?.link_imagem || 'images/icons/usuario.png'" alt="">
         </a>
       } @else {
         <a class="cabecalho__sair" routerLink="/login">Entrar</a>

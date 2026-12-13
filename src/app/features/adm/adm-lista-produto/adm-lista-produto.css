@@ -1,3 +1,23 @@
+.adm-produtos__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-3);
+}
+
+.adm-produtos__filtros button {
+  padding: 4px var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza);
+  font-size: var(--fonte-pequena);
+}
+
+.adm-produtos__filtros button[aria-pressed="true"] {
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+}
+
 .adm-produtos__novo {
   display: block;
   margin: var(--espaco-4) 0 var(--espaco-5);
@@ -15,7 +35,27 @@
 }
 
 @media (max-width: 767px) {
-  .adm-produtos__novo {
+  .adm-produtos__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-3);
+}
+
+.adm-produtos__filtros button {
+  padding: 4px var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza);
+  font-size: var(--fonte-pequena);
+}
+
+.adm-produtos__filtros button[aria-pressed="true"] {
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+}
+
+.adm-produtos__novo {
     font-size: var(--fonte-pequena);
   }
 }

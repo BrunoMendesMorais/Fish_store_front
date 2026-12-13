@@ -5,8 +5,8 @@
 >
   <img
     class="card-pedido__imagem"
-    [src]="primeiroItem().url_img"
-    [alt]="primeiroItem().nome_produto"
+    [src]="primeiroItem()?.url_img || 'images/produtos/produto-vara.png'"
+    [alt]="primeiroItem()?.nome_produto || 'Pedido'"
   >
   <div class="card-pedido__info">
     <span class="card-pedido__status" [attr.data-status]="compra().status">
@@ -18,9 +18,11 @@
       <span>{{ linhaEntrega() }}</span>
     }
     <span>Valor {{ compra().valor_total | precoBrl }}</span>
-    <span class="card-pedido__descricao">
-      {{ primeiroItem().nome_produto }} | {{ primeiroItem().quantidade }}un
-    </span>
+    @if (primeiroItem(); as item) {
+      <span class="card-pedido__descricao">
+        {{ item.nome_produto }} | {{ item.quantidade }}un
+      </span>
+    }
   </div>
   <a class="card-pedido__ver" [routerLink]="rota()">Ver Compra</a>
 </article>
