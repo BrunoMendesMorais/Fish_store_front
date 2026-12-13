@@ -1,1 +1,19 @@
-<p>lista-produtos works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+  <h1 class="titulo-secao lista-produtos__titulo">Produtos</h1>
+
+  <app-barra-busca
+    class="lista-produtos__busca"
+    [categorias]="categorias"
+    [categoriaAtivaId]="1"
+  />
+
+  <div class="grade-produtos">
+    @for (produto of produtos; track produto.id_produto) {
+      <app-card-produto
+        [produto]="produto"
+        [rota]="['/produtos', produto.id_produto]"
+      />
+    }
+  </div>
+</div>

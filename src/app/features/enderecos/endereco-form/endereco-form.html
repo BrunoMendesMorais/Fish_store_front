@@ -1,1 +1,18 @@
-<p>endereco-form works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/usuario/enderecos" />
+  <h1 class="titulo-secao">
+    {{ modoEdicao() ? 'Editar endereço' : 'Novo endereço' }}
+  </h1>
+
+  <section class="endereco-form-pagina">
+    <app-endereco-card
+      [endereco]="enderecoInicial()"
+      [editando]="true"
+    />
+
+    <div class="endereco-form-pagina__botoes">
+      <a class="botao botao--cinza" routerLink="/usuario/enderecos">Cancelar</a>
+      <a class="botao botao--preto" routerLink="/usuario">Salvar Endereço</a>
+    </div>
+  </section>
+</div>

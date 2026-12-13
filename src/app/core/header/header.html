@@ -1,0 +1,61 @@
+<header class="cabecalho">
+  <div class="cabecalho__conteudo">
+    <a
+      class="cabecalho__marca"
+      [routerLink]="tipo() === 'adm' ? '/adm' : '/'"
+      aria-label="Página inicial da Fish Store"
+    >
+      <img class="cabecalho__logo" src="images/logo.png" alt="Logo Fish Store">
+      <span class="cabecalho__nome">Fish Store</span>
+    </a>
+
+    @if (tipo() === 'adm') {
+      <nav class="cabecalho__menu" aria-label="Menu do administrador">
+        <a
+          class="cabecalho__link"
+          routerLink="/adm"
+          routerLinkActive="cabecalho__link--ativo"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          Home
+        </a>
+        <a
+          class="cabecalho__link"
+          routerLink="/adm/pedido"
+          routerLinkActive="cabecalho__link--ativo"
+          ariaCurrentWhenActive="page"
+        >
+          Pedidos
+        </a>
+        <a
+          class="cabecalho__link"
+          routerLink="/adm/lista-produto"
+          routerLinkActive="cabecalho__link--ativo"
+          ariaCurrentWhenActive="page"
+        >
+          Produtos
+        </a>
+      </nav>
+    }
+
+    <div class="cabecalho__acoes">
+      @if (tipo() === 'cliente') {
+        <a class="cabecalho__icone" routerLink="/carrinho" title="Carrinho" aria-label="Carrinho de compras">
+          <img src="images/icons/carrinho.png" alt="">
+        </a>
+        <a class="cabecalho__icone" routerLink="/pedidos" title="Histórico de compras" aria-label="Histórico de compras">
+          <img src="images/icons/historico.png" alt="">
+        </a>
+      }
+      <a
+        class="cabecalho__avatar"
+        [routerLink]="tipo() === 'adm' ? '/' : '/usuario'"
+        [title]="tipo() === 'adm' ? 'Voltar para a loja' : 'Meu perfil'"
+        [attr.aria-label]="tipo() === 'adm' ? 'Voltar para a loja' : 'Meu perfil'"
+      >
+        <img src="images/icons/usuario.png" alt="">
+      </a>
+    </div>
+  </div>
+</header>

@@ -1,1 +1,76 @@
-<p>produto-detalhe works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" />
+
+  <section class="produto">
+    <div class="produto__galeria">
+      <img
+        class="produto__imagem-principal"
+        [src]="imagemPrincipal()"
+        [alt]="produto().nome"
+      >
+      <div class="produto__miniaturas">
+        @for (img of produto().imagens; track img.id_img_produto; let idx = $index) {
+          <button
+            type="button"
+            [attr.aria-pressed]="indiceImagemAtiva() === idx"
+            [attr.aria-label]="'Ver imagem ' + (idx + 1)"
+            (click)="selecionarImagem(idx)"
+          >
+            <img [src]="img.url_img" alt="">
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="produto__info">
+      <h1 class="produto__nome">{{ produto().nome }}</h1>
+      <p class="produto__descricao">{{ produto().descricao }}</p>
+      <p class="produto__estoque">
+        @if (produto().estoque > 0) {
+          estoque: {{ produto().estoque }} un
+        } @else {
+          sem estoque
+        }
+      </p>
+
+      <div class="produto__precos">
+        @if (produto().preco_unidade > produto().preco_final_unidade) {
+          <span class="preco-antigo">{{ produto().preco_unidade | precoBrl }}</span>
+        }
+        <span class="produto__preco">{{ produto().preco_final_unidade | precoBrl }}</span>
+      </div>
+
+      <div class="produto__botoes">
+        @if (disponivel()) {
+          <a class="botao botao--secundario produto__btn" routerLink="/carrinho">
+            No carrinho <img src="images/icons/carrinho-claro.png" alt="">
+          </a>
+          <a class="botao botao--preto produto__btn" routerLink="/pedidos/novo">Comprar</a>
+        } @else {
+          <button class="botao botao--secundario produto__btn" type="button" disabled>
+            No carrinho <img src="images/icons/carrinho-claro.png" alt="">
+          </button>
+          <button class="botao botao--preto produto__btn" type="button" disabled>Comprar</button>
+        }
+      </div>
+
+      @if (!disponivel()) {
+        <p class="produto__aviso produto__aviso--erro" role="status">
+          Produto indisponível no momento.
+        </p>
+      }
+    </div>
+  </section>
+
+  <section class="semelhantes">
+    <h2 class="titulo-secao">Semelhantes</h2>
+    <div class="grade-produtos">
+      @for (item of semelhantes(); track item.id_produto) {
+        <app-card-produto
+          [produto]="item"
+          [rota]="['/produtos', item.id_produto]"
+        />
+      }
+    </div>
+  </section>
+</div>

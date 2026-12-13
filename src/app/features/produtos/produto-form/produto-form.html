@@ -1,1 +1,143 @@
-<p>produto-form works!</p>
+<div class="container cadastro-produto">
+  <app-botao-voltar class="topo" rota="/adm/lista-produto" />
+
+  <h1 class="titulo-secao">
+    {{ produtoAtual()?.nome ?? 'vara de pesca topzera' }}
+  </h1>
+
+  <div class="cadastro-produto__form">
+    <div class="cadastro-produto__status">
+      <span>Status:</span>
+      <button
+        class="botao-status"
+        type="button"
+        [attr.aria-pressed]="(produtoAtual()?.status ?? 'ativo') === 'ativo'"
+      >
+        <img src="images/icons/selecionado.png" alt="">
+        <span>
+          {{ (produtoAtual()?.status ?? 'ativo') === 'ativo' ? 'Disponivel para venda' : 'Indisponível para venda' }}
+        </span>
+      </button>
+    </div>
+
+    <div class="campo campo--largo">
+      <label for="prod-nome">Nome do produto</label>
+      <input
+        id="prod-nome"
+        name="nome"
+        type="text"
+        maxlength="150"
+        [value]="produtoAtual()?.nome ?? ''"
+      >
+    </div>
+
+    <div class="campo campo--largo">
+      <label for="prod-descricao">Descrição curta</label>
+      <textarea
+        id="prod-descricao"
+        name="descricao"
+        maxlength="500"
+      >{{ produtoAtual()?.descricao ?? '' }}</textarea>
+    </div>
+
+    <div class="campo">
+      <label for="prod-preco">Preço un</label>
+      <input
+        id="prod-preco"
+        name="preco_unidade"
+        type="number"
+        min="0"
+        step="0.01"
+        [value]="produtoAtual()?.preco_unidade ?? ''"
+      >
+    </div>
+
+    <div class="campo">
+      <label for="prod-desconto">Desconto</label>
+      <input
+        id="prod-desconto"
+        name="desconto"
+        type="number"
+        min="0"
+        step="0.01"
+        [value]="produtoAtual()?.desconto ?? 0"
+      >
+    </div>
+
+    <div class="campo">
+      <label for="prod-preco-final">Preço final</label>
+      <input
+        id="prod-preco-final"
+        name="preco_final_unidade"
+        type="text"
+        [value]="produtoAtual() ? (produtoAtual()!.preco_final_unidade | precoBrl) : ''"
+        readonly
+      >
+    </div>
+
+    <div class="campo campo--estoque">
+      <label for="prod-estoque">Estoque</label>
+      <input
+        id="prod-estoque"
+        name="estoque"
+        type="number"
+        min="0"
+        step="1"
+        [value]="produtoAtual()?.estoque ?? ''"
+      >
+    </div>
+
+    <div class="cadastro-produto__categorias">
+      <span>Categoria</span>
+      <div class="chips" role="radiogroup" aria-label="Categoria">
+        @for (cat of categorias; track cat.id_categoria) {
+          <button
+            type="button"
+            role="radio"
+            [attr.aria-pressed]="(produtoAtual()?.id_categoria ?? 1) === cat.id_categoria"
+            [attr.aria-checked]="(produtoAtual()?.id_categoria ?? 1) === cat.id_categoria"
+          >
+            {{ cat.nome }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="cadastro-produto__botoes">
+      <a class="botao botao--cinza" routerLink="/adm/lista-produto">Cancelar</a>
+      <a class="botao botao--preto" routerLink="/adm/lista-produto">
+        {{ modoEdicao() ? 'Salvar' : 'Cadastrar' }}
+      </a>
+    </div>
+  </div>
+
+  <section class="imagens">
+    <h2 class="titulo-secao">Imagens do produto</h2>
+    <p class="texto-auxiliar imagens__dica">
+      Máximo de 4 imagens (1 definida como capa). Formatos aceitos: .jpg, .jpeg, .png, .webp até 2 MB.
+    </p>
+
+    <div class="imagens__grade">
+      @for (img of imagensExibidas(); track img.id_img_produto; let idx = $index) {
+        <div class="imagens__item" [class.imagens__item--capa]="img.capa">
+          <div class="imagens__foto">
+            <img [src]="img.url_img" [alt]="'Imagem ' + (idx + 1) + ' do produto'">
+            <button class="botao-icone" type="button" [attr.aria-label]="'Remover imagem ' + (idx + 1)">
+              <img src="images/icons/lixeira.png" alt="">
+            </button>
+          </div>
+          <button class="imagens__capa" type="button">
+            {{ img.capa ? 'capa' : 'definir como capa' }}
+          </button>
+        </div>
+      }
+
+      @if (imagensExibidas().length < 4) {
+        <label class="imagens__adicionar" aria-label="Adicionar imagem do produto">
+          +
+          <input type="file" accept=".jpg,.jpeg,.png,.webp">
+        </label>
+      }
+    </div>
+  </section>
+</div>

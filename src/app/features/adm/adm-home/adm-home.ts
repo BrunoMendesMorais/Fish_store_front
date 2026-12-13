@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-adm-home',
-  styleUrl: './adm-home.css',
+  imports: [],
   templateUrl: './adm-home.html',
+  styleUrl: './adm-home.css',
 })
 export class AdmHome {}

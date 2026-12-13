@@ -1,1 +1,37 @@
-<p>login works!</p>
+<main class="container">
+  <app-botao-voltar class="topo" rota="/" />
+
+  <div class="auth">
+    <h1 class="titulo-pagina auth__titulo">Entrar</h1>
+
+    <div class="auth__envelope">
+      <div class="auth__caixa">
+        <div class="campo campo--curto">
+          <label for="login-email">Email</label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="campo">
+          <label for="login-senha">Senha</label>
+          <input
+            id="login-senha"
+            name="senha"
+            type="password"
+            autocomplete="current-password"
+          >
+        </div>
+
+        <a class="botao botao--preto auth__botao" routerLink="/">Entrar</a>
+        <a class="auth__link" routerLink="/cadastro">não tenho cadastro</a>
+        <a class="auth__link auth__link--secundario" routerLink="/adm">Painel administrativo</a>
+      </div>
+
+      <img class="auth__arte" src="images/logo.png" alt="">
+    </div>
+  </div>
+</main>

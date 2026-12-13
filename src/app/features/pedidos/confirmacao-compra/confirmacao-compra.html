@@ -1,0 +1,11 @@
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+
+  <section class="confirmacao">
+    <img class="confirmacao__icone" src="images/icons/sucesso.png" alt="Compra confirmada">
+    <h1 class="confirmacao__titulo">Compra finalizada com sucesso!!</h1>
+    <p class="confirmacao__titulo">Em breve em seu endereço</p>
+    <p class="confirmacao__codigo">código da venda: {{ codigoVenda }}</p>
+    <a class="botao botao--preto confirmacao__botao" routerLink="/pedidos">Ver minhas compras</a>
+  </section>
+</div>

@@ -1,1 +1,46 @@
-<p>pedido-detalhe works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/pedidos" />
+
+  <div class="duas-colunas">
+    <div class="coluna">
+      <app-endereco-resumo
+        [endereco]="compra().endereco"
+        [rotaAlterar]="compra().status === 'Em-aberto' ? '/usuario/enderecos' : null"
+      />
+
+      <section class="caixa-produtos">
+        <h1 class="caixa-produtos__titulo">Produtos</h1>
+        <div class="coluna">
+          @for (item of compra().itens; track item.id_item) {
+            <app-item-carrinho
+              modo="leitura"
+              [nome]="item.nome_produto"
+              [imagem]="item.url_img"
+              [preco]="item.preco_unidade - item.desconto"
+              [precoAntigo]="item.preco_unidade"
+              [quantidade]="item.quantidade"
+              [rotaProduto]="['/produtos', item.id_produto]"
+            />
+          }
+        </div>
+      </section>
+    </div>
+
+    <aside class="coluna">
+      <app-resumo-compra
+        titulo="Resumo da Compra"
+        [subtotal]="compra().sub_total"
+        [desconto]="descontoTotal()"
+        [total]="compra().valor_total"
+      />
+
+      <app-status-pedido [status]="compra().status" />
+
+      @if (compra().status === 'Em-aberto') {
+        <button class="botao botao--cinza botao--largo pedido-detalhe__cancelar" type="button">
+          Cancelar pedido
+        </button>
+      }
+    </aside>
+  </div>
+</div>

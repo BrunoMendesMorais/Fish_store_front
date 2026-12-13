@@ -1,1 +1,29 @@
-<p>adm-lista-produto works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/adm" />
+  <h1 class="somente-leitor">Gestão de Produtos</h1>
+
+  <app-barra-busca
+    [categorias]="categorias"
+    [mostrarBotaoAdicionar]="true"
+    (abrirCategorias)="modalCategoriasAberto.set(true)"
+  />
+
+  <a class="adm-produtos__novo" routerLink="/adm/produtos/novo">
+    Cadastrar um novo produto
+  </a>
+
+  <div class="grade-produtos">
+    @for (produto of produtos; track produto.id_produto) {
+      <app-card-produto
+        [produto]="produto"
+        [rota]="['/adm/produtos', produto.id_produto, 'editar']"
+      />
+    }
+  </div>
+</div>
+
+<app-modal-categorias
+  [aberto]="modalCategoriasAberto()"
+  [categorias]="categorias"
+  (fechar)="modalCategoriasAberto.set(false)"
+/>

@@ -1,0 +1,20 @@
+.selecionar-todos {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: 14px;
+  background: var(--cor-cinza);
+  font-size: var(--fonte-pequena);
+}
+
+.selecionar-todos img {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.selecionar-todos[aria-pressed="false"] img {
+  opacity: 0.35;
+}

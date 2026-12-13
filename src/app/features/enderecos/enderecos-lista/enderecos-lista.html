@@ -1,1 +1,21 @@
-<p>enderecos-lista works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" />
+  <h1 class="titulo-secao">Informe o endereço para entrega</h1>
+
+  <section class="enderecos" role="radiogroup" aria-label="Endereços cadastrados">
+    <div class="coluna">
+      @for (end of enderecos; track end.id_endereco) {
+        <app-endereco-card
+          [endereco]="end"
+          [selecionavel]="true"
+          [selecionado]="end.id_endereco === idSelecionado"
+        />
+      }
+    </div>
+
+    <div class="enderecos__botoes">
+      <a class="botao botao--preto enderecos__btn" routerLink="/usuario/enderecos/novo">Novo Endereço</a>
+      <a class="botao botao--preto enderecos__btn" routerLink="/pedidos/novo">Confirmar Endereço</a>
+    </div>
+  </section>
+</div>

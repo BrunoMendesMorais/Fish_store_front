@@ -1,1 +1,41 @@
-<p>carrinho works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+
+  <div class="duas-colunas">
+    <section class="caixa-produtos">
+      <h1 class="caixa-produtos__titulo">Produtos</h1>
+      <div class="coluna">
+        @for (item of itens; track item.id_item) {
+          <app-item-carrinho
+            modo="selecionavel"
+            [nome]="item.produto.nome"
+            [imagem]="item.produto.imagens[0].url_img"
+            [preco]="item.produto.preco_final_unidade"
+            [precoAntigo]="item.produto.preco_unidade"
+            [quantidade]="item.quantidade"
+            [selecionado]="item.selecionado"
+            [indisponivel]="item.indisponivel"
+            [rotaProduto]="['/produtos', item.produto.id_produto]"
+          />
+        }
+      </div>
+    </section>
+
+    <aside class="coluna">
+      <button class="selecionar-todos" type="button" aria-pressed="true">
+        <img src="images/icons/selecionado.png" alt=""> Selecionar todos
+      </button>
+
+      <app-resumo-compra
+        titulo="Total selecionado"
+        labelSubtotal="sub-total"
+        [mostrarDivisor]="false"
+        [subtotal]="resumoExemplo.subtotal"
+        [desconto]="resumoExemplo.desconto"
+        [total]="resumoExemplo.total"
+        textoBotao="Comprar selecionado"
+        rotaBotao="/pedidos/novo"
+      />
+    </aside>
+  </div>
+</div>

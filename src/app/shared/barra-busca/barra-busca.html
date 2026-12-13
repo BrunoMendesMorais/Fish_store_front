@@ -1,0 +1,38 @@
+<div class="barra-busca" role="search">
+  <div class="barra-busca__linha">
+    <label class="barra-busca__campo">
+      <span class="somente-leitor">Buscar produto</span>
+      <input type="search" name="texto" placeholder="">
+    </label>
+
+    @if (rotaBusca(); as destino) {
+      <a class="botao botao--preto barra-busca__botao" [routerLink]="destino">Buscar</a>
+    } @else {
+      <button class="botao botao--preto barra-busca__botao" type="button">Buscar</button>
+    }
+  </div>
+
+  <div class="barra-busca__categorias">
+    @for (cat of categorias(); track cat.id_categoria) {
+      <button
+        class="barra-busca__categoria"
+        type="button"
+        [attr.aria-pressed]="categoriaAtivaId() === cat.id_categoria"
+      >
+        {{ cat.nome }}
+      </button>
+    }
+
+    @if (mostrarBotaoAdicionar()) {
+      <button
+        class="barra-busca__adicionar"
+        type="button"
+        aria-label="Gerenciar categorias"
+        title="Gerenciar categorias"
+        (click)="abrirCategorias.emit()"
+      >
+        +
+      </button>
+    }
+  </div>
+</div>

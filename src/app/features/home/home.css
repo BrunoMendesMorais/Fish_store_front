@@ -1,0 +1,9 @@
+.banner {
+  width: 100%;
+  height: clamp(160px, 27vw, 390px);
+  object-fit: cover;
+}
+
+.home__busca {
+  margin-bottom: var(--espaco-5);
+}

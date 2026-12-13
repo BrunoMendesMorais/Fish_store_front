@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+
+.card-pedido {
+  display: flex;
+  gap: var(--espaco-4);
+  height: 100%;
+  padding: 14px;
+  background: var(--cor-cinza);
+}
+
+.card-pedido__imagem {
+  width: 114px;
+  height: 114px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-branco);
+}
+
+.card-pedido__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: var(--fonte-mini);
+  line-height: 1.45;
+}
+
+.card-pedido:not(.card-pedido--adm) .card-pedido__status {
+  color: var(--cor-preto);
+}
+
+.card-pedido__descricao {
+  margin-top: auto;
+  color: var(--cor-texto-suave);
+  word-break: break-word;
+}
+
+.card-pedido__ver {
+  align-self: flex-end;
+  margin-left: auto;
+  font-size: var(--fonte-mini);
+  white-space: nowrap;
+}
+
+.card-pedido__ver:hover {
+  text-decoration: underline;
+}
+
+.card-pedido--adm[data-fundo="Em-aberto"] {
+  background: var(--cor-aberto-fundo);
+}
+
+.card-pedido--adm[data-fundo="Cancelado"] {
+  background: var(--cor-cancelado-fundo);
+}
+
+@media (max-width: 767px) {
+  .card-pedido {
+    gap: var(--espaco-3);
+    padding: var(--espaco-2);
+    flex-wrap: wrap;
+  }
+
+  .card-pedido__imagem {
+    width: 82px;
+    height: 82px;
+  }
+
+  .card-pedido__info {
+    flex: 1 1 140px;
+  }
+}

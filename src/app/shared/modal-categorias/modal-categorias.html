@@ -1,0 +1,44 @@
+@if (aberto()) {
+  <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-categorias">
+    <div class="modal-caixa">
+      <div class="modal-topo">
+        <h2 class="titulo-secao" id="titulo-modal-categorias">Gerenciar Categorias</h2>
+        <button class="modal-fechar" type="button" aria-label="Fechar modal" (click)="fechar.emit()">
+          ✕
+        </button>
+      </div>
+
+      <div class="modal-nova">
+        <div class="campo modal-nova__campo">
+          <label for="nova-categoria">Nova categoria</label>
+          <input id="nova-categoria" type="text" maxlength="100" placeholder="Ex.: Iscas artificiais">
+        </div>
+        <button class="botao botao--preto modal-nova__botao" type="button">Adicionar</button>
+      </div>
+
+      <ul class="modal-lista" aria-label="Categorias cadastradas">
+        @for (cat of categorias(); track cat.id_categoria) {
+          <li class="modal-lista__item">
+            <span class="modal-lista__nome">{{ cat.nome }}</span>
+            <div class="modal-lista__acoes">
+              <button class="botao-icone" type="button" [attr.aria-label]="'Editar categoria ' + cat.nome">
+                <img src="images/icons/editar.png" alt="">
+              </button>
+              <button class="botao-icone" type="button" [attr.aria-label]="'Excluir categoria ' + cat.nome">
+                <img src="images/icons/lixeira.png" alt="">
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <p class="texto-auxiliar">
+        Categorias vinculadas a produtos não podem ser excluídas.
+      </p>
+
+      <div class="modal-rodape">
+        <button class="botao botao--cinza" type="button" (click)="fechar.emit()">Fechar</button>
+      </div>
+    </div>
+  </div>
+}

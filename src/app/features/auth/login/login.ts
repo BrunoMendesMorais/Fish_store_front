@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 
 @Component({
-  imports: [],
   selector: 'app-login',
-  styleUrl: './login.css',
+  imports: [RouterLink, BotaoVoltar],
   templateUrl: './login.html',
+  styleUrl: './login.css',
 })
 export class Login {}

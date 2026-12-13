@@ -1,0 +1,234 @@
+.cadastro-produto {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+.cadastro-produto__form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 150px)) 1fr minmax(0, 150px);
+  gap: var(--espaco-3) var(--espaco-4);
+  margin-top: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5);
+  border-radius: 18px;
+  background: var(--cor-cinza);
+}
+
+.cadastro-produto__form .campo input,
+.cadastro-produto__form .campo textarea {
+  border-radius: 0;
+  min-height: 32px;
+}
+
+.cadastro-produto__form .campo textarea {
+  min-height: 84px;
+}
+
+.cadastro-produto__form .campo label {
+  font-size: var(--fonte-pequena);
+}
+
+.cadastro-produto__form .campo--largo {
+  grid-column: 1 / -1;
+}
+
+.cadastro-produto__form .campo--estoque {
+  grid-column: 5;
+}
+
+.cadastro-produto__status {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+  font-size: var(--fonte-pequena);
+}
+
+.botao-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 240px;
+  padding: 6px var(--espaco-4);
+  border-radius: 10px;
+  background: var(--cor-disponivel);
+  color: var(--cor-preto);
+  font-size: var(--fonte-pequena);
+}
+
+.botao-status[aria-pressed="false"] {
+  background: var(--cor-borda);
+  color: var(--cor-texto-suave);
+}
+
+.botao-status img {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.cadastro-produto__categorias {
+  grid-column: 1 / -1;
+  font-size: var(--fonte-pequena);
+}
+
+.cadastro-produto__categorias .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.chips button {
+  min-width: 89px;
+  padding: 3px var(--espaco-4);
+  border: 2px solid transparent;
+  border-radius: var(--raio-pilula);
+  background: #F6F6F6;
+  color: var(--cor-texto-riscado);
+  font-size: var(--fonte-mini);
+}
+
+.chips button[aria-pressed="true"] {
+  background: var(--cor-branco);
+  border-color: var(--cor-verde);
+  color: var(--cor-preto);
+}
+
+.cadastro-produto__botoes {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.cadastro-produto__botoes .botao {
+  border-radius: 16px;
+  min-width: 120px;
+  min-height: 38px;
+  font-size: var(--fonte-pequena);
+}
+
+.imagens {
+  margin-top: var(--espaco-5);
+}
+
+.imagens__dica {
+  margin: var(--espaco-2) 0 var(--espaco-4);
+  text-align: center;
+}
+
+.imagens__grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-5);
+}
+
+.imagens__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.imagens__foto {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 3px solid transparent;
+}
+
+.imagens__item--capa .imagens__foto {
+  border-color: var(--cor-erro);
+}
+
+.imagens__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imagens__foto .botao-icone {
+  position: absolute;
+  top: var(--espaco-2);
+  right: var(--espaco-2);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cor-branco);
+}
+
+.imagens__capa {
+  padding: 4px var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-borda);
+  font-size: var(--fonte-pequena);
+  text-align: center;
+}
+
+.imagens__item--capa .imagens__capa {
+  min-width: 112px;
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+}
+
+.imagens__adicionar {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--cor-cinza);
+  font-size: 3.5rem;
+  font-weight: 300;
+  cursor: pointer;
+}
+
+.imagens__adicionar input {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .cadastro-produto__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cadastro-produto__form .campo--estoque {
+    grid-column: auto;
+  }
+
+  .imagens__grade {
+    gap: var(--espaco-4);
+  }
+}
+
+@media (max-width: 767px) {
+  .cadastro-produto__form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--espaco-3);
+  }
+
+  .cadastro-produto__status {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .botao-status {
+    min-width: 0;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .cadastro-produto__botoes {
+    flex-direction: column-reverse;
+  }
+
+  .cadastro-produto__botoes .botao {
+    width: 100%;
+  }
+
+  .imagens__grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-3);
+  }
+}

@@ -1,1 +1,55 @@
-<p>perfil-usuario works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+
+  <div class="perfil">
+    <div class="perfil__topo">
+      <section class="perfil__dados" aria-label="Dados cadastrais">
+        <h1 class="perfil__nome">{{ usuario.nome }}</h1>
+        <p class="perfil__email">{{ usuario.email }}</p>
+        <p class="texto-suave">{{ usuario.telefone }}</p>
+        <button class="botao-icone perfil__editar" type="button" aria-label="Editar dados">
+          <img src="images/icons/editar.png" alt="">
+        </button>
+      </section>
+
+      <div class="perfil__avatar-bloco">
+        <label class="perfil__avatar" title="Alterar foto de perfil">
+          <img [src]="usuario.link_imagem || 'images/icons/usuario.png'" alt="Foto de perfil">
+          <input
+            class="oculto"
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp"
+            aria-label="Selecionar foto de perfil"
+          >
+        </label>
+        <span class="texto-auxiliar perfil__avatar-dica">.jpg, .jpeg, .png, .webp até 2 MB</span>
+      </div>
+    </div>
+
+    <h2 class="titulo-secao">Endereços</h2>
+
+    <div class="coluna">
+      @for (end of enderecos; track end.id_endereco) {
+        <app-endereco-card
+          [endereco]="end"
+          [acoes]="true"
+          [rotaEditar]="['/usuario/enderecos', end.id_endereco, 'editar']"
+        />
+      }
+    </div>
+
+    <a
+      class="perfil__adicionar"
+      routerLink="/usuario/enderecos/novo"
+      aria-label="Adicionar novo endereço"
+    >
+      +
+    </a>
+
+    <div class="perfil__atalhos">
+      <a class="perfil__link-discreto" routerLink="/usuario/enderecos">Endereços de entrega</a>
+      <a class="perfil__link-discreto" routerLink="/adm">Painel Admin</a>
+      <a class="perfil__link-discreto" routerLink="/login">Sair / Trocar conta</a>
+    </div>
+  </div>
+</div>

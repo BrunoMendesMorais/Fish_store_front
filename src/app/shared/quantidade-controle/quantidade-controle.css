@@ -1,0 +1,35 @@
+:host {
+  display: inline-block;
+}
+
+.quantidade-controle {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.quantidade-controle button,
+.quantidade-controle output {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  font-size: var(--fonte-pequena);
+}
+
+.quantidade-controle button {
+  width: 30px;
+  background: var(--cor-botao-secundario);
+  color: var(--cor-branco);
+}
+
+.quantidade-controle button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.quantidade-controle output {
+  min-width: 44px;
+  padding: 0 var(--espaco-2);
+  background: var(--cor-branco);
+}

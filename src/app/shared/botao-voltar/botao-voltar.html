@@ -1,0 +1,9 @@
+@if (rota(); as destino) {
+  <a class="botao-voltar" [routerLink]="destino" aria-label="Voltar">
+    <img src="images/icons/voltar.svg" alt="">
+  </a>
+} @else {
+  <button class="botao-voltar" type="button" (click)="voltar()" aria-label="Voltar">
+    <img src="images/icons/voltar.svg" alt="">
+  </button>
+}

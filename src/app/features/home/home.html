@@ -1,1 +1,20 @@
-<p>home works!</p>
+<img class="banner" src="images/banner.png" alt="Pirarucu nadando">
+
+<div class="container">
+  <app-barra-busca
+    class="home__busca"
+    [categorias]="categorias"
+    rotaBusca="/produtos"
+  />
+
+  <section aria-label="Vitrine de produtos">
+    <div class="grade-produtos">
+      @for (produto of produtos; track produto.id_produto) {
+        <app-card-produto
+          [produto]="produto"
+          [rota]="['/produtos', produto.id_produto]"
+        />
+      }
+    </div>
+  </section>
+</div>

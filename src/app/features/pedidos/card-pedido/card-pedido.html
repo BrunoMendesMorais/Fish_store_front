@@ -1,0 +1,26 @@
+<article
+  class="card-pedido"
+  [class.card-pedido--adm]="adm()"
+  [attr.data-fundo]="compra().status"
+>
+  <img
+    class="card-pedido__imagem"
+    [src]="primeiroItem().url_img"
+    [alt]="primeiroItem().nome_produto"
+  >
+  <div class="card-pedido__info">
+    <span class="card-pedido__status" [attr.data-status]="compra().status">
+      {{ compra().status }}
+    </span>
+    @if (adm()) {
+      <span>Cliente: {{ compra().nome_cliente }}</span>
+    } @else {
+      <span>{{ linhaEntrega() }}</span>
+    }
+    <span>Valor {{ compra().valor_total | precoBrl }}</span>
+    <span class="card-pedido__descricao">
+      {{ primeiroItem().nome_produto }} | {{ primeiroItem().quantidade }}un
+    </span>
+  </div>
+  <a class="card-pedido__ver" [routerLink]="rota()">Ver Compra</a>
+</article>

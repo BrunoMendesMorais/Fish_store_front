@@ -1,1 +1,43 @@
-<p>cadastro-usuario works!</p>
+<main class="container">
+  <app-botao-voltar class="topo" rota="/login" />
+
+  <div class="auth">
+    <h1 class="titulo-pagina auth__titulo">Cadastrar</h1>
+
+    <div class="auth__envelope">
+      <div class="auth__caixa">
+        <div class="campo campo--curto">
+          <label for="cad-nome">Nome</label>
+          <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="100">
+        </div>
+
+        <div class="campo">
+          <label for="cad-telefone">Telefone</label>
+          <input
+            id="cad-telefone"
+            name="telefone"
+            type="tel"
+            autocomplete="tel"
+            maxlength="20"
+            placeholder="55 99 9999-9999"
+          >
+        </div>
+
+        <div class="campo">
+          <label for="cad-email">Email</label>
+          <input id="cad-email" name="email" type="email" autocomplete="email" maxlength="150">
+        </div>
+
+        <div class="campo">
+          <label for="cad-senha">Senha</label>
+          <input id="cad-senha" name="senha" type="password" autocomplete="new-password">
+        </div>
+
+        <a class="botao botao--preto auth__botao" routerLink="/usuario">Cadastrar</a>
+        <a class="auth__link" routerLink="/login">já tenho cadastro</a>
+      </div>
+
+      <img class="auth__arte" src="images/logo.png" alt="">
+    </div>
+  </div>
+</main>

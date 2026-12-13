@@ -1,1 +1,20 @@
-<p>pedidos-lista works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+  <h1 class="titulo-pagina">Histórico</h1>
+
+  <div class="pedidos">
+    @for (grupo of grupos; track grupo.data) {
+      <section>
+        <h2 class="pedidos__data">{{ grupo.data }}</h2>
+        <div class="grade-pedidos">
+          @for (compra of grupo.compras; track compra.id_compra) {
+            <app-card-pedido
+              [compra]="compra"
+              [rota]="['/pedidos', compra.id_compra]"
+            />
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>

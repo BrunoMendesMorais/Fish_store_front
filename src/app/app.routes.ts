@@ -1,71 +1,78 @@
 import { Routes } from '@angular/router';
 
-// Institucional
-import { Home } from './features/home/home';
+// Layouts
+import { ClienteLayout } from './core/cliente-layout/cliente-layout';
+import { AdmLayout } from './core/adm-layout/adm-layout';
 
-// 3.1. Usuário e autenticação
+// Autenticação
 import { Login } from './features/auth/login/login';
 import { CadastroUsuario } from './features/usuario/cadastro-usuario/cadastro-usuario';
-import { PerfilUsuario } from './features/usuario/perfil-usuario/perfil-usuario';
 
-// 3.2. Endereços
-import { EnderecosLista } from './features/enderecos/enderecos-lista/enderecos-lista';
-import { EnderecoForm } from './features/enderecos/endereco-form/endereco-form';
-
-// 3.3. Produtos
+// Área Pública e Cliente
+import { Home } from './features/home/home';
 import { ListaProdutos } from './features/produtos/lista-produtos/lista-produtos';
 import { ProdutoDetalhe } from './features/produtos/produto-detalhe/produto-detalhe';
-import { ProdutoForm } from './features/produtos/produto-form/produto-form';
-
-// 3.5. Carrinho
+import { PerfilUsuario } from './features/usuario/perfil-usuario/perfil-usuario';
+import { EnderecosLista } from './features/enderecos/enderecos-lista/enderecos-lista';
+import { EnderecoForm } from './features/enderecos/endereco-form/endereco-form';
 import { Carrinho } from './features/carrinho/carrinho/carrinho';
-
-// 3.6. Pedidos
 import { PedidosLista } from './features/pedidos/pedidos-lista/pedidos-lista';
-import { PedidoDetalhe } from './features/pedidos/pedido-detalhe/pedido-detalhe';
 import { CheckoutPedido } from './features/pedidos/checkout-pedido/checkout-pedido';
+import { ConfirmacaoCompra } from './features/pedidos/confirmacao-compra/confirmacao-compra';
+import { PedidoDetalhe } from './features/pedidos/pedido-detalhe/pedido-detalhe';
 
-// Administração
+// Painel Administrativo
 import { AdmHome } from './features/adm/adm-home/adm-home';
 import { AdmListaProduto } from './features/adm/adm-lista-produto/adm-lista-produto';
+import { ProdutoForm } from './features/produtos/produto-form/produto-form';
 import { AdmPedido } from './features/adm/adm-pedido/adm-pedido';
 import { AdmDetalhePedido } from './features/adm/adm-detalhe-pedido/adm-detalhe-pedido';
 
 export const routes: Routes = [
-  // Institucional
-  { path: '', component: Home },
+  // Autenticação (tela cheia sem header/footer)
+  { path: 'login', component: Login, title: 'Fish Store — Entrar' },
+  { path: 'cadastro', component: CadastroUsuario, title: 'Fish Store — Cadastrar' },
 
-  // 3.1. Usuário e autenticação
-  { path: 'login', component: Login },
-  { path: 'cadastro', component: CadastroUsuario },
-  { path: 'usuario', component: PerfilUsuario },
+  // Área Pública e do Cliente
+  {
+    path: '',
+    component: ClienteLayout,
+    children: [
+      { path: '', component: Home, title: 'Fish Store — Vitrine' },
+      { path: 'produtos', component: ListaProdutos, title: 'Fish Store — Produtos' },
+      { path: 'produtos/novo', redirectTo: '/adm/produtos/novo', pathMatch: 'full' },
+      { path: 'produtos/:id/editar', redirectTo: '/adm/produtos/:id/editar', pathMatch: 'full' },
+      { path: 'produtos/:id', component: ProdutoDetalhe, title: 'Fish Store — Detalhes do Produto' },
 
-  // 3.2. Endereços
-  { path: 'usuario/enderecos', component: EnderecosLista },
-  { path: 'usuario/enderecos/novo', component: EnderecoForm },
-  { path: 'usuario/enderecos/:id/editar', component: EnderecoForm },
+      { path: 'usuario', component: PerfilUsuario, title: 'Fish Store — Meu Perfil' },
+      { path: 'usuario/enderecos', component: EnderecosLista, title: 'Fish Store — Endereços de Entrega' },
+      { path: 'usuario/enderecos/novo', component: EnderecoForm, title: 'Fish Store — Novo Endereço' },
+      { path: 'usuario/enderecos/:id/editar', component: EnderecoForm, title: 'Fish Store — Editar Endereço' },
 
-  // 3.3. Produtos
-  { path: 'produtos', component: ListaProdutos },
-  { path: 'produtos/novo', component: ProdutoForm },
-  { path: 'produtos/:id/editar', component: ProdutoForm },
-  { path: 'produtos/:id', component: ProdutoDetalhe },
+      { path: 'carrinho', component: Carrinho, title: 'Fish Store — Carrinho' },
 
- 
-  // 3.5. Carrinho
-  { path: 'carrinho', component: Carrinho },
+      { path: 'pedidos', component: PedidosLista, title: 'Fish Store — Histórico de Pedidos' },
+      { path: 'pedidos/novo', component: CheckoutPedido, title: 'Fish Store — Resumo do Pedido' },
+      { path: 'pedidos/confirmacao', component: ConfirmacaoCompra, title: 'Fish Store — Compra Finalizada' },
+      { path: 'pedidos/:id', component: PedidoDetalhe, title: 'Fish Store — Detalhes do Pedido' },
+    ],
+  },
 
-  // 3.6. Pedidos
-  { path: 'pedidos', component: PedidosLista },
-  { path: 'pedidos/novo', component: CheckoutPedido },
-  { path: 'pedidos/:id', component: PedidoDetalhe },
-
-  // Administração
-  { path: 'adm', component: AdmHome },
-  { path: 'adm/lista-produto', component: AdmListaProduto },
-  { path: 'adm/pedido', component: AdmPedido },
-  { path: 'adm/detalhe-pedido', component: AdmDetalhePedido },
+  // Painel Administrativo
+  {
+    path: 'adm',
+    component: AdmLayout,
+    children: [
+      { path: '', component: AdmHome, title: 'Fish Store — Administração' },
+      { path: 'lista-produto', component: AdmListaProduto, title: 'Fish Store — Gestão de Produtos' },
+      { path: 'produtos/novo', component: ProdutoForm, title: 'Fish Store — Novo Produto' },
+      { path: 'produtos/:id/editar', component: ProdutoForm, title: 'Fish Store — Editar Produto' },
+      { path: 'pedido', component: AdmPedido, title: 'Fish Store — Gestão de Pedidos' },
+      { path: 'detalhe-pedido', component: AdmDetalhePedido, title: 'Fish Store — Detalhe do Pedido' },
+      { path: 'detalhe-pedido/:id', component: AdmDetalhePedido, title: 'Fish Store — Detalhe do Pedido' },
+    ],
+  },
 
   // Fallback
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: '' },
 ];

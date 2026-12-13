@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 
 @Component({
-  imports: [],
   selector: 'app-cadastro-usuario',
-  styleUrl: './cadastro-usuario.css',
+  imports: [RouterLink, BotaoVoltar],
   templateUrl: './cadastro-usuario.html',
+  styleUrl: './cadastro-usuario.css',
 })
 export class CadastroUsuario {}

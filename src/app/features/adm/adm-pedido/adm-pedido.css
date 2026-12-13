@@ -1,0 +1,46 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4) var(--espaco-6);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.filtros button {
+  min-width: 140px;
+  height: 36px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza);
+}
+
+.filtros button[aria-pressed="true"] {
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+}
+
+.pedidos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 1000px;
+  margin: var(--espaco-4) auto 0;
+}
+
+.pedidos__data {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--fonte-pequena);
+  font-weight: 400;
+}
+
+@media (max-width: 767px) {
+  .filtros {
+    gap: var(--espaco-2);
+  }
+
+  .filtros button {
+    min-width: 0;
+    flex: 1 1 42%;
+    font-size: var(--fonte-pequena);
+  }
+}

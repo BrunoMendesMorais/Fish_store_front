@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+
+.barra-busca__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-5);
+}
+
+.barra-busca__campo {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--espaco-4);
+  border-radius: 14px;
+  background: var(--cor-cinza);
+}
+
+.barra-busca__campo input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: var(--fonte-pequena);
+}
+
+.barra-busca__campo:focus-within {
+  outline: 2px solid var(--cor-preto);
+}
+
+.barra-busca__botao {
+  min-width: 148px;
+  min-height: 44px;
+  height: 44px;
+  border-radius: 14px;
+  font-size: var(--fonte-pequena);
+  flex-shrink: 0;
+}
+
+.barra-busca__categorias {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-4);
+  margin-top: var(--espaco-3);
+}
+
+.barra-busca__categoria {
+  min-width: 96px;
+  height: 32px;
+  padding: 0 var(--espaco-4);
+  border: 2px solid transparent;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza);
+  font-size: var(--fonte-mini);
+  transition: border-color 0.15s;
+}
+
+.barra-busca__categoria:hover,
+.barra-busca__categoria[aria-pressed="true"] {
+  border-color: var(--cor-verde);
+}
+
+.barra-busca__adicionar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  font-size: var(--fonte-base);
+  line-height: 1;
+  transition: opacity 0.15s;
+}
+
+.barra-busca__adicionar:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 767px) {
+  .barra-busca__linha {
+    gap: var(--espaco-2);
+  }
+
+  .barra-busca__campo {
+    height: 40px;
+    padding: 0 var(--espaco-3);
+  }
+
+  .barra-busca__botao {
+    min-width: auto;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 var(--espaco-3);
+  }
+
+  .barra-busca__categorias {
+    gap: var(--espaco-2);
+  }
+
+  .barra-busca__categoria {
+    min-width: 0;
+    padding: 0 var(--espaco-3);
+  }
+}

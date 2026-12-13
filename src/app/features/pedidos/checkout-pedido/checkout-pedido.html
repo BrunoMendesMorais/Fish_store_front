@@ -1,1 +1,41 @@
-<p>checkout-pedido works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/carrinho" />
+
+  <div class="duas-colunas">
+    <div class="coluna">
+      <app-endereco-resumo
+        [endereco]="enderecoEntrega"
+        rotaAlterar="/usuario/enderecos"
+      />
+
+      <section class="caixa-produtos">
+        <h1 class="caixa-produtos__titulo">Produtos</h1>
+        <div class="coluna">
+          @for (item of itens; track item.id_item) {
+            <app-item-carrinho
+              modo="editavel"
+              [nome]="item.produto.nome"
+              [imagem]="item.produto.imagens[0].url_img"
+              [preco]="item.produto.preco_final_unidade"
+              [precoAntigo]="item.produto.preco_unidade"
+              [quantidade]="item.quantidade"
+              [rotaProduto]="['/produtos', item.produto.id_produto]"
+            />
+          }
+        </div>
+      </section>
+    </div>
+
+    <aside class="coluna">
+      <app-resumo-compra
+        titulo="Resumo da Compra"
+        [mostrarDivisor]="false"
+        [subtotal]="resumoExemplo.subtotal"
+        [desconto]="resumoExemplo.desconto"
+        [total]="resumoExemplo.total"
+        textoBotao="Finalizar Compra"
+        rotaBotao="/pedidos/confirmacao"
+      />
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,91 @@
+<div
+  class="endereco-card"
+  [class.endereco-card--selecionavel]="selecionavel()"
+  [class.endereco-card--selecionado]="selecionado()"
+  [class.endereco-card--apagado]="selecionavel() && !selecionado()"
+  [class.endereco-card--com-acoes]="acoes()"
+>
+  @if (acoes()) {
+    <div class="endereco-card__acoes">
+      <button class="botao-icone" type="button" aria-label="Excluir endereço">
+        <img src="images/icons/lixeira.png" alt="">
+      </button>
+      @if (rotaEditar(); as destino) {
+        <a class="botao-icone" [routerLink]="destino" aria-label="Editar endereço">
+          <img src="images/icons/editar.png" alt="">
+        </a>
+      } @else {
+        <button class="botao-icone" type="button" aria-label="Editar endereço">
+          <img src="images/icons/editar.png" alt="">
+        </button>
+      }
+    </div>
+  }
+
+  <label class="endereco-card__campo endereco-card__campo--cep">
+    <span>CEP:</span>
+    <input
+      name="cep"
+      [value]="endereco().cep"
+      [readOnly]="!editando()"
+      inputmode="numeric"
+      maxlength="9"
+      placeholder="00000-000"
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--cidade">
+    <span>Cidade:</span>
+    <input
+      name="cidade"
+      [value]="endereco().cidade"
+      [readOnly]="!editando()"
+      maxlength="100"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--uf">
+    <span>UF</span>
+    <input
+      name="uf"
+      [value]="endereco().uf"
+      [readOnly]="!editando()"
+      maxlength="2"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--bairro">
+    <span>Bairro:</span>
+    <input
+      name="bairro"
+      [value]="endereco().bairro"
+      [readOnly]="!editando()"
+      maxlength="100"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--logradouro">
+    <span>Logradouro:</span>
+    <input
+      name="logradouro"
+      [value]="endereco().logradouro"
+      [readOnly]="!editando()"
+      maxlength="150"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--numero">
+    <span>Nº</span>
+    <input
+      name="numero"
+      [value]="endereco().numero"
+      [readOnly]="!editando()"
+      maxlength="20"
+      placeholder=""
+    >
+  </label>
+</div>

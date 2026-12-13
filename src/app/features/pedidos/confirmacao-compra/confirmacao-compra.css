@@ -1,0 +1,30 @@
+.confirmacao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) 0;
+  text-align: center;
+}
+
+.confirmacao__icone {
+  width: 136px;
+  height: 136px;
+  margin-bottom: var(--espaco-4);
+}
+
+.confirmacao__titulo {
+  font-size: var(--fonte-media);
+  font-weight: 400;
+}
+
+.confirmacao__codigo {
+  color: var(--cor-texto-riscado);
+  font-size: var(--fonte-pequena);
+  word-break: break-all;
+}
+
+.confirmacao__botao {
+  margin-top: var(--espaco-3);
+  border-radius: 12px;
+}

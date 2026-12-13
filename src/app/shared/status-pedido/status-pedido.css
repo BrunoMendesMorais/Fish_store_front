@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+.status-pedido {
+  border-radius: 16px;
+  background: var(--cor-cinza);
+  text-align: center;
+}
+
+.status-pedido__titulo {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.status-pedido__valor {
+  padding: var(--espaco-3) var(--espaco-2);
+  font-size: var(--fonte-pequena);
+}

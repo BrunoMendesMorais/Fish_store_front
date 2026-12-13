@@ -1,0 +1,30 @@
+.enderecos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 720px;
+  margin: var(--espaco-5) auto 0;
+}
+
+.enderecos__botoes {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.enderecos__btn {
+  min-width: 220px;
+  border-radius: 12px;
+}
+
+@media (max-width: 767px) {
+  .enderecos__botoes {
+    flex-direction: column-reverse;
+  }
+
+  .enderecos__btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
