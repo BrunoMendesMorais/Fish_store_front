@@ -1,0 +1,127 @@
+:host {
+  display: block;
+}
+
+.endereco-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "cep cidade uf"
+    "bairro bairro bairro"
+    "logradouro logradouro numero";
+  gap: var(--espaco-3) var(--espaco-5);
+  padding: var(--espaco-4) var(--espaco-5);
+  border: 5px solid transparent;
+  border-radius: 18px;
+  background: var(--cor-cinza);
+}
+
+.endereco-card--com-acoes {
+  padding-right: 96px;
+}
+
+.endereco-card--selecionavel {
+  cursor: pointer;
+  padding-top: 52px;
+}
+
+.endereco-card--selecionado {
+  border-color: var(--cor-selecionado);
+}
+
+.endereco-card--apagado {
+  opacity: 0.45;
+}
+
+.endereco-card__campo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-width: 0;
+  font-size: var(--fonte-pequena);
+}
+
+.endereco-card__campo span {
+  white-space: nowrap;
+}
+
+.endereco-card__campo input {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0 var(--espaco-2);
+  border: none;
+  background: var(--cor-branco);
+  font-size: var(--fonte-pequena);
+}
+
+.endereco-card__campo input:read-only {
+  cursor: inherit;
+}
+
+.endereco-card__campo input:not(:read-only):focus {
+  outline: 2px solid var(--cor-preto);
+}
+
+.endereco-card__campo--cep { grid-area: cep; }
+.endereco-card__campo--cidade { grid-area: cidade; }
+.endereco-card__campo--uf { grid-area: uf; }
+.endereco-card__campo--bairro { grid-area: bairro; padding-right: 22%; }
+.endereco-card__campo--logradouro { grid-area: logradouro; }
+.endereco-card__campo--numero { grid-area: numero; }
+
+.endereco-card__campo--cep input { width: 105px; }
+.endereco-card__campo--uf input { width: 46px; text-transform: uppercase; }
+.endereco-card__campo--numero input { width: 66px; }
+
+.endereco-card__acoes {
+  position: absolute;
+  top: var(--espaco-3);
+  right: var(--espaco-3);
+  display: flex;
+  gap: var(--espaco-1);
+}
+
+.endereco-card__selecionar {
+  position: absolute;
+  top: var(--espaco-3);
+  left: var(--espaco-3);
+  padding: 4px 10px;
+  border: 1px solid var(--cor-selecionado);
+  border-radius: var(--raio-pequeno);
+  color: var(--cor-selecionado);
+  font-size: var(--fonte-mini);
+}
+
+@media (max-width: 767px) {
+  .endereco-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "cep uf"
+      "cidade cidade"
+      "bairro bairro"
+      "logradouro logradouro"
+      "numero numero";
+    padding: var(--espaco-3);
+    gap: var(--espaco-2);
+  }
+
+  .endereco-card--selecionavel {
+    padding-top: 58px;
+  }
+
+  .endereco-card--com-acoes {
+    padding-top: 48px;
+    padding-right: var(--espaco-3);
+  }
+
+  .endereco-card__campo--bairro {
+    padding-right: 0;
+  }
+
+  .endereco-card__campo--cep input,
+  .endereco-card__campo--numero input {
+    width: 100%;
+  }
+}

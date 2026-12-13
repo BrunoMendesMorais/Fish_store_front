@@ -1,1 +1,29 @@
-<p>pedidos-lista works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+  <h1 class="titulo-pagina">Histórico</h1>
+
+  <div class="pedidos">
+    @if (carregando()) {
+      <p role="status">Carregando pedidos...</p>
+    } @else if (erro(); as mensagemErro) {
+      <p role="alert">{{ mensagemErro }}</p>
+    } @else {
+      @for (grupo of grupos(); track grupo.data) {
+        <section>
+          <h2 class="pedidos__data">{{ grupo.data }}</h2>
+          <div class="grade-pedidos">
+            @for (compra of grupo.compras; track compra.id_compra) {
+              <app-card-pedido
+                [compra]="compra"
+                [rota]="['/pedidos', compra.id_compra]"
+              />
+            }
+          </div>
+        </section>
+      }
+      @empty {
+        <p class="lista-vazia">Você ainda não fez nenhum pedido. <a routerLink="/produtos">Ver produtos</a></p>
+      }
+    }
+  </div>
+</div>

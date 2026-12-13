@@ -1,1 +1,58 @@
-<p>pedido-detalhe works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/pedidos" />
+
+  @if (carregando() && !compra()) {
+    <p role="status">Carregando pedido...</p>
+  } @else if (erro(); as mensagemErro) {
+    <p role="alert">{{ mensagemErro }}</p>
+  } @else if (compra(); as pedido) {
+    <div class="duas-colunas">
+      <div class="coluna">
+        <app-endereco-resumo [endereco]="pedido.endereco" />
+
+        <section class="caixa-produtos">
+          <h1 class="caixa-produtos__titulo">Produtos</h1>
+          <div class="coluna">
+            @for (item of pedido.itens; track item.id_item) {
+              <app-item-carrinho
+                modo="leitura"
+                [nome]="item.nome_produto"
+                [imagem]="item.url_img"
+                [preco]="item.preco_unidade - item.desconto"
+                [precoAntigo]="item.preco_unidade"
+                [quantidade]="item.quantidade"
+                [rotaProduto]="['/produtos', item.id_produto]"
+              />
+            }
+            @empty {
+              <p class="lista-vazia">Este pedido não possui itens.</p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="coluna">
+        <app-resumo-compra
+          titulo="Resumo da Compra"
+          [subtotal]="pedido.sub_total"
+          [desconto]="descontoTotal()"
+          [total]="pedido.valor_total"
+        />
+
+        <app-status-pedido [status]="pedido.status" />
+
+        @if (pedido.status === 'Em-aberto') {
+          <button
+            class="botao botao--cinza botao--largo pedido-detalhe__cancelar"
+            type="button"
+            (click)="cancelarPedido()"
+          >
+            Cancelar pedido
+          </button>
+        }
+      </aside>
+    </div>
+  } @else {
+    <p class="lista-vazia">Pedido não encontrado.</p>
+  }
+</div>

@@ -1,1 +1,88 @@
-<p>perfil-usuario works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+
+  <div class="perfil">
+    <div class="perfil__topo">
+      <section class="perfil__dados" aria-label="Dados cadastrais">
+        @if (editandoDados()) {
+          <form class="perfil__edicao" (ngSubmit)="salvarPerfil()">
+            <label class="campo">Nome<input name="nome" [(ngModel)]="nomeEditavel" required></label>
+            <label class="campo">Email<input [value]="usuario.email" readonly></label>
+            <label class="campo">Telefone<input name="telefone" [(ngModel)]="telefoneEditavel" required></label>
+            <div class="perfil__edicao-botoes">
+              <button class="botao botao--cinza" type="button" (click)="editandoDados.set(false)">Cancelar</button>
+              <button class="botao botao--preto" type="submit" [disabled]="salvandoPerfil()">
+                {{ salvandoPerfil() ? 'Salvando...' : 'Salvar dados' }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <h1 class="perfil__nome">{{ usuario.nome }}</h1>
+          <p class="perfil__email">{{ usuario.email }}</p>
+          <p class="texto-suave">{{ usuario.telefone }}</p>
+          <button class="botao-icone perfil__editar" type="button" aria-label="Editar dados" (click)="iniciarEdicao()">
+            <img src="images/icons/editar.png" alt="">
+          </button>
+        }
+      </section>
+
+      <div class="perfil__avatar-bloco">
+        <label class="perfil__avatar" [class.perfil__avatar--foto]="!!usuario.link_imagem" title="Alterar foto de perfil">
+          <img [src]="usuario.link_imagem || 'images/icons/usuario.png'" alt="Foto de perfil">
+          <input
+            class="oculto"
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp"
+            aria-label="Selecionar foto de perfil"
+            [disabled]="enviandoImagem()"
+            (change)="alterarImagem($event)"
+          >
+        </label>
+        <span class="texto-auxiliar perfil__avatar-dica">.jpg, .jpeg, .png, .webp até 2 MB</span>
+        @if (usuario.link_imagem) {
+          <button
+            class="perfil__link-discreto"
+            type="button"
+            [disabled]="enviandoImagem()"
+            (click)="removerImagem()"
+          >
+            Remover foto
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (erroPerfil()) {
+      <p class="perfil__erro" role="alert">{{ erroPerfil() }}</p>
+    }
+
+    <h2 class="titulo-secao">Endereços</h2>
+
+    <div class="coluna">
+      @if (carregandoEnderecos()) {
+        <p role="status">Carregando endereços...</p>
+      } @else if (erroEnderecos(); as mensagemErro) {
+        <p role="alert">{{ mensagemErro }}</p>
+      } @else {
+        @for (end of enderecos(); track end.id_endereco) {
+          <app-endereco-card
+            [endereco]="end"
+            [acoes]="true"
+            [rotaEditar]="['/usuario/enderecos', end.id_endereco, 'editar']"
+            (excluir)="removerEndereco(end.id_endereco)"
+          />
+        }
+        @empty {
+          <p class="lista-vazia">Nenhum endereço cadastrado.</p>
+        }
+      }
+    </div>
+
+    <a class="perfil__adicionar" routerLink="/usuario/enderecos/novo" aria-label="Adicionar novo endereço">+</a>
+
+    <div class="perfil__atalhos">
+      <a class="perfil__link-discreto" routerLink="/usuario/enderecos">Endereços de entrega</a>
+      <button class="perfil__link-discreto" type="button" (click)="sair()">Sair / Trocar conta</button>
+    </div>
+  </div>
+</div>

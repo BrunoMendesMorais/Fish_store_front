@@ -1,1 +1,46 @@
-<p>adm-pedido works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/adm" />
+  <h1 class="somente-leitor">Lista de Pedidos</h1>
+
+  <div class="filtros" role="group" aria-label="Filtrar pedidos por status">
+    @for (filtro of filtros; track filtro) {
+      <button
+        type="button"
+        [attr.aria-pressed]="filtroAtivo() === filtro"
+        (click)="selecionarFiltro(filtro)"
+      >
+        {{ filtro }}
+      </button>
+    }
+  </div>
+
+  <div class="pedidos">
+    @if (carregando()) {
+      <p class="lista-vazia" role="status">Carregando pedidos...</p>
+    } @else if (erro()) {
+      <div class="estado-lista" role="alert">
+        <p class="alerta-form alerta-form--erro">{{ erro() }}</p>
+        <button class="botao botao--cinza" type="button" (click)="carregarPedidos()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else {
+      @for (grupo of grupos(); track grupo.data) {
+        <section>
+          <h2 class="pedidos__data">{{ grupo.data }}</h2>
+          <div class="grade-pedidos">
+            @for (compra of grupo.compras; track compra.id_compra) {
+              <app-card-pedido
+                [compra]="compra"
+                [adm]="true"
+                [rota]="['/adm/detalhe-pedido', compra.id_compra]"
+              />
+            }
+          </div>
+        </section>
+      } @empty {
+        <p class="lista-vazia">Nenhum pedido disponível.</p>
+      }
+    }
+  </div>
+</div>

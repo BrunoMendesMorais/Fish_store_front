@@ -1,0 +1,7 @@
+.lista-produtos__titulo {
+  margin-bottom: var(--espaco-4);
+}
+
+.lista-produtos__busca {
+  margin-bottom: var(--espaco-5);
+}

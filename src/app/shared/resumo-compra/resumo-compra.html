@@ -1,0 +1,39 @@
+<section class="resumo">
+  <h2 class="resumo__titulo" [class.resumo__titulo--divisor]="mostrarDivisor()">
+    {{ titulo() }}
+  </h2>
+
+  <dl class="resumo__valores">
+    <div>
+      <dt>{{ labelSubtotal() }}:</dt>
+      <dd>{{ subtotal() | precoBrl }}</dd>
+    </div>
+    <div>
+      <dt>Desconto:</dt>
+      <dd>{{ desconto() | precoBrl }}</dd>
+    </div>
+    <div class="resumo__total">
+      <dt>Total:</dt>
+      <dd>{{ total() | precoBrl }}</dd>
+    </div>
+  </dl>
+
+  @if (textoBotao(); as texto) {
+    @if (rotaBotao(); as destino) {
+      @if (desabilitado()) {
+        <button class="botao botao--preto resumo__botao" type="button" disabled>{{ texto }}</button>
+      } @else {
+        <a class="botao botao--preto resumo__botao" [routerLink]="destino">{{ texto }}</a>
+      }
+    } @else {
+      <button
+        class="botao botao--preto resumo__botao"
+        type="button"
+        [disabled]="desabilitado()"
+        (click)="acionarBotao.emit()"
+      >
+        {{ texto }}
+      </button>
+    }
+  }
+</section>

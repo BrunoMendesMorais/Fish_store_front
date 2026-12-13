@@ -1,0 +1,41 @@
+<div class="barra-busca" role="search">
+  <form class="barra-busca__linha" (ngSubmit)="buscar()">
+    <label class="barra-busca__campo">
+      <span class="somente-leitor">Buscar produto</span>
+      <input
+        type="search"
+        name="texto"
+        placeholder="Buscar produtos"
+        [ngModel]="termo()"
+        (ngModelChange)="termo.set($event)"
+      >
+    </label>
+
+    <button class="botao botao--preto barra-busca__botao" type="submit">Buscar</button>
+  </form>
+
+  <div class="barra-busca__categorias">
+    @for (cat of categorias(); track cat.id_categoria) {
+      <button
+        class="barra-busca__categoria"
+        type="button"
+        [attr.aria-pressed]="categoriaSelecionada() === cat.id_categoria"
+        (click)="alternarCategoria(cat.id_categoria)"
+      >
+        {{ cat.nome }}
+      </button>
+    }
+
+    @if (mostrarBotaoAdicionar()) {
+      <button
+        class="barra-busca__adicionar"
+        type="button"
+        aria-label="Gerenciar categorias"
+        title="Gerenciar categorias"
+        (click)="abrirCategorias.emit()"
+      >
+        +
+      </button>
+    }
+  </div>
+</div>

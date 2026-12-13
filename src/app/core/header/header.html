@@ -1,0 +1,86 @@
+<header class="cabecalho">
+  <div class="cabecalho__conteudo">
+    <a
+      class="cabecalho__marca"
+      [routerLink]="tipo() === 'adm' ? '/adm' : '/'"
+      aria-label="Página inicial da Fish Store"
+    >
+      <img class="cabecalho__logo" src="images/logo.png" alt="Logo Fish Store">
+      <span class="cabecalho__nome">Fish Store</span>
+    </a>
+
+    @if (tipo() === 'adm') {
+      <nav class="cabecalho__menu" aria-label="Menu do administrador">
+        <a
+          class="cabecalho__link"
+          routerLink="/adm"
+          routerLinkActive="cabecalho__link--ativo"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          Home
+        </a>
+        <a
+          class="cabecalho__link"
+          routerLink="/adm/pedido"
+          routerLinkActive="cabecalho__link--ativo"
+          ariaCurrentWhenActive="page"
+        >
+          Pedidos
+        </a>
+        <a
+          class="cabecalho__link"
+          routerLink="/adm/lista-produto"
+          routerLinkActive="cabecalho__link--ativo"
+          ariaCurrentWhenActive="page"
+        >
+          Produtos
+        </a>
+      </nav>
+    }
+
+    <div class="cabecalho__acoes">
+      @if (tipo() === 'cliente') {
+        <a class="cabecalho__icone" routerLink="/carrinho" title="Carrinho" aria-label="Carrinho de compras">
+          <img src="images/icons/carrinho.png" alt="">
+          @if (autenticado() && quantidadeCarrinho() > 0) {
+            <span class="cabecalho__contador">{{ quantidadeCarrinho() }}</span>
+          }
+        </a>
+        <a class="cabecalho__icone" routerLink="/pedidos" title="Histórico de compras" aria-label="Histórico de compras">
+          <img src="images/icons/historico.png" alt="">
+        </a>
+      }
+
+      @if (tipo() === 'adm') {
+        <a
+          class="cabecalho__avatar"
+          routerLink="/"
+          title="Voltar para a loja"
+          aria-label="Voltar para a loja"
+        >
+          <img src="images/icons/usuario.png" alt="">
+        </a>
+      } @else if (autenticado()) {
+        @if (isAdmin()) {
+          <a class="cabecalho__sair" routerLink="/adm">Painel ADM</a>
+        }
+        <a
+          class="cabecalho__avatar"
+          [class.cabecalho__avatar--foto]="!!usuario()?.link_imagem"
+          routerLink="/usuario"
+          title="Meu perfil"
+          aria-label="Meu perfil"
+        >
+          <img [src]="usuario()?.link_imagem || 'images/icons/usuario.png'" alt="">
+        </a>
+      } @else {
+        <a class="cabecalho__sair" routerLink="/login">Entrar</a>
+      }
+
+      @if (autenticado()) {
+        <button class="cabecalho__sair" type="button" (click)="sair()">Sair</button>
+      }
+    </div>
+  </div>
+</header>

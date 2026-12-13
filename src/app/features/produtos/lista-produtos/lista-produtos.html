@@ -1,1 +1,41 @@
-<p>lista-produtos works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+  <h1 class="titulo-secao lista-produtos__titulo">Produtos</h1>
+
+  <app-barra-busca
+    class="lista-produtos__busca"
+    [categorias]="categorias()"
+    [categoriaAtivaId]="categoriaAtivaId()"
+    [termoInicial]="termo()"
+    (pesquisarProdutos)="pesquisar($event)"
+  />
+  @if (erroCategorias(); as erro) {
+    <div role="alert">
+      <p>{{ erro }}</p>
+      <button type="button" (click)="tentarCarregarProdutosNovamente()">Tentar carregar categorias</button>
+    </div>
+  }
+
+  <div class="grade-produtos">
+    @if (carregandoProdutos()) {
+      <p role="status">Carregando produtos...</p>
+    } @else if (erroProdutos(); as erro) {
+      <div role="alert">
+        <p>{{ erro }}</p>
+        <button type="button" (click)="tentarCarregarProdutosNovamente()">Tentar novamente</button>
+      </div>
+    } @else {
+      @for (produto of produtos(); track produto.id_produto) {
+        <app-card-produto
+          [produto]="produto"
+          [rota]="['/produtos', produto.id_produto]"
+        />
+      }
+      @empty {
+        <p class="lista-vazia">
+          {{ termo() ? 'Nenhum produto encontrado para essa busca.' : 'Nenhum produto cadastrado no momento.' }}
+        </p>
+      }
+    }
+  </div>
+</div>

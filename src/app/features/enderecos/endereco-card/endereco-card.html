@@ -1,0 +1,114 @@
+<div
+  class="endereco-card"
+  [class.endereco-card--selecionavel]="selecionavel()"
+  [class.endereco-card--selecionado]="selecionado()"
+  [class.endereco-card--apagado]="selecionavel() && !selecionado()"
+  [class.endereco-card--com-acoes]="acoes()"
+>
+  @if (selecionavel()) {
+    <button
+      class="endereco-card__selecionar"
+      type="button"
+      [attr.aria-pressed]="selecionado()"
+      (click)="selecionar.emit()"
+    >
+      {{ selecionado() ? 'Endereço selecionado' : 'Selecionar endereço' }}
+    </button>
+  }
+
+  @if (acoes()) {
+    <div class="endereco-card__acoes">
+      <button class="botao-icone" type="button" aria-label="Excluir endereço" (click)="excluir.emit()">
+        <img src="images/icons/lixeira.png" alt="">
+      </button>
+      @if (rotaEditar(); as destino) {
+        <a class="botao-icone" [routerLink]="destino" aria-label="Editar endereço">
+          <img src="images/icons/editar.png" alt="">
+        </a>
+      } @else {
+        <button class="botao-icone" type="button" aria-label="Editar endereço">
+          <img src="images/icons/editar.png" alt="">
+        </button>
+      }
+    </div>
+  }
+
+  <label class="endereco-card__campo endereco-card__campo--cep">
+    <span>CEP:</span>
+    <input
+      name="cep"
+      [ngModel]="endereco().cep"
+      (ngModelChange)="alterarCampo('cep', $event)"
+      [ngModelOptions]="{ standalone: true }"
+      [readOnly]="!editando()"
+      inputmode="numeric"
+      maxlength="9"
+      placeholder="00000-000"
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--cidade">
+    <span>Cidade:</span>
+    <input
+      name="cidade"
+      [ngModel]="endereco().cidade"
+      (ngModelChange)="alterarCampo('cidade', $event)"
+      [ngModelOptions]="{ standalone: true }"
+      [readOnly]="!editando()"
+      maxlength="100"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--uf">
+    <span>UF</span>
+    <input
+      name="uf"
+      [ngModel]="endereco().uf"
+      (ngModelChange)="alterarCampo('uf', $event)"
+      [ngModelOptions]="{ standalone: true }"
+      [readOnly]="!editando()"
+      maxlength="2"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--bairro">
+    <span>Bairro:</span>
+    <input
+      name="bairro"
+      [ngModel]="endereco().bairro"
+      (ngModelChange)="alterarCampo('bairro', $event)"
+      [ngModelOptions]="{ standalone: true }"
+      [readOnly]="!editando()"
+      maxlength="100"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--logradouro">
+    <span>Logradouro:</span>
+    <input
+      name="logradouro"
+      [ngModel]="endereco().logradouro"
+      (ngModelChange)="alterarCampo('logradouro', $event)"
+      [ngModelOptions]="{ standalone: true }"
+      [readOnly]="!editando()"
+      maxlength="150"
+      placeholder=""
+    >
+  </label>
+
+  <label class="endereco-card__campo endereco-card__campo--numero">
+    <span>Nº</span>
+    <input
+      name="numero"
+      [ngModel]="endereco().numero"
+      (ngModelChange)="alterarCampo('numero', $event)"
+      [ngModelOptions]="{ standalone: true }"
+      [readOnly]="!editando()"
+      maxlength="20"
+      placeholder=""
+    >
+  </label>
+</div>

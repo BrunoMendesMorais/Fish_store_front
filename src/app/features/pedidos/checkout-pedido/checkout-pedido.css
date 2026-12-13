@@ -1,0 +1,22 @@
+/* Layout estruturado pelas classes globais .duas-colunas, .coluna e .caixa-produtos */
+.checkout__pagamentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-cinza);
+}
+
+.checkout__pagamentos legend {
+  padding: 0 var(--espaco-2);
+  font-size: var(--fonte-media);
+}
+
+.checkout__pagamentos label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--fonte-pequena);
+}

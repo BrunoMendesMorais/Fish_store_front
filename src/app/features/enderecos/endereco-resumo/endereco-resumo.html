@@ -1,0 +1,15 @@
+<div class="endereco-resumo">
+  <p class="endereco-resumo__linha">
+    <img src="images/icons/localizacao.png" alt="Endereço de entrega">
+    <span>
+      {{ endereco().uf }} | {{ endereco().cidade }} | {{ endereco().bairro }} |
+      {{ endereco().logradouro }} {{ endereco().numero }}
+    </span>
+  </p>
+
+  @if (rotaAlterar(); as destino) {
+    <a class="endereco-resumo__alterar" [routerLink]="destino" [queryParams]="queryParams()">
+      <img src="images/icons/editar.png" alt=""> alterar local de entrega
+    </a>
+  }
+</div>

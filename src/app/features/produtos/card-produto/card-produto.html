@@ -1,0 +1,23 @@
+<a
+  class="card-produto"
+  [class.card-produto--inativo]="inativo()"
+  [routerLink]="rota()"
+>
+  <img class="card-produto__imagem" [src]="imagemCapa()" [alt]="produto().nome">
+  <span class="card-produto__nome">{{ produto().nome }}</span>
+  <span class="card-produto__rodape">
+    <span class="card-produto__estoque">
+      @if (produto().status === 'inativo') {
+        inativo
+      } @else if (produto().estoque > 0) {
+        {{ produto().estoque }} un
+      } @else {
+        sem estoque
+      }
+    </span>
+    @if (produto().preco_unidade > produto().preco_final_unidade) {
+      <span class="preco-antigo">{{ produto().preco_unidade | precoBrl }}</span>
+    }
+    <span class="card-produto__preco">{{ produto().preco_final_unidade | precoBrl }}</span>
+  </span>
+</a>

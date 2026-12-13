@@ -1,0 +1,5 @@
+<div class="quantidade-controle">
+  <button type="button" [disabled]="desabilitado() || quantidade() <= 1" aria-label="Diminuir quantidade" (click)="diminuir()">-</button>
+  <output aria-label="Quantidade">{{ quantidade() }}</output>
+  <button type="button" [disabled]="desabilitado() || quantidade() >= maximo()" aria-label="Aumentar quantidade" (click)="aumentar()">+</button>
+</div>

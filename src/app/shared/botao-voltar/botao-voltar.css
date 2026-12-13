@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.botao-voltar img {
+  width: 100%;
+  height: 100%;
+  transform: rotate(90deg);
+}

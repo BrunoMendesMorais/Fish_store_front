@@ -1,0 +1,130 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco-3);
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal-caixa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  width: min(560px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--espaco-5);
+  border-radius: var(--raio-externo);
+  background: var(--cor-cinza);
+}
+
+.modal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.modal-fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cor-borda);
+  font-size: var(--fonte-base);
+}
+
+.modal-nova {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+}
+
+.modal-nova__campo {
+  flex: 1;
+}
+
+.modal-nova__botao {
+  border-radius: var(--raio-pilula);
+  flex-shrink: 0;
+}
+
+.modal-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.modal-lista__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-interno);
+  background: var(--cor-branco);
+}
+
+.modal-lista__nome {
+  font-size: var(--fonte-pequena);
+  word-break: break-word;
+}
+
+.modal-lista__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+
+.modal-lista__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px var(--espaco-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  font-size: var(--fonte-pequena);
+}
+
+.modal-lista__btn {
+  min-height: 34px;
+  padding: 4px var(--espaco-3);
+  font-size: var(--fonte-mini);
+}
+
+.modal-feedback {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-pequeno);
+  font-size: var(--fonte-pequena);
+}
+
+.modal-feedback--erro {
+  background: var(--cor-cancelado-fundo);
+  color: var(--cor-erro);
+}
+
+.modal-feedback--sucesso {
+  background: var(--cor-sucesso);
+  color: var(--cor-preto);
+}
+
+.modal-rodape {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 767px) {
+  .modal-caixa {
+    padding: var(--espaco-4);
+    border-radius: var(--raio-pilula);
+  }
+
+  .modal-nova {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

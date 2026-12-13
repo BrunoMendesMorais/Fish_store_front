@@ -1,1 +1,84 @@
-<p>adm-detalhe-pedido works!</p>
+<div class="container">
+  <app-botao-voltar class="topo" rota="/adm/pedido" />
+
+  @if (carregando() && !compra()) {
+    <p class="lista-vazia" role="status">Carregando detalhes do pedido...</p>
+  } @else if (erro() && !compra()) {
+    <div class="estado-lista" role="alert">
+      <p class="alerta-form alerta-form--erro">{{ erro() }}</p>
+      <button class="botao botao--cinza" type="button" (click)="carregarPedido()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (compra(); as pedido) {
+    <h1 class="titulo-secao">
+      Pedido #{{ pedido.id_compra }} — Cliente: {{ pedido.nome_cliente }}
+    </h1>
+
+    <div class="duas-colunas adm-detalhe__conteudo">
+      <div class="coluna">
+        <app-endereco-resumo [endereco]="pedido.endereco" />
+
+        <section class="caixa-produtos">
+          <h2 class="caixa-produtos__titulo">Produtos</h2>
+          <div class="coluna">
+            @for (item of pedido.itens; track item.id_item) {
+              <app-item-carrinho
+                modo="leitura"
+                [nome]="item.nome_produto"
+                [imagem]="item.url_img"
+                [preco]="item.preco_unidade - item.desconto"
+                [precoAntigo]="item.preco_unidade"
+                [quantidade]="item.quantidade"
+                [rotaProduto]="['/adm/produtos', item.id_produto, 'editar']"
+              />
+            } @empty {
+              <p class="lista-vazia">Este pedido não possui itens.</p>
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="coluna">
+        <app-resumo-compra
+          titulo="Resumo da Compra"
+          [subtotal]="pedido.sub_total"
+          [desconto]="descontoTotal()"
+          [total]="pedido.valor_total"
+        />
+
+        <app-status-pedido [status]="pedido.status" />
+
+        @if (pedido.status === 'Em-aberto') {
+          <div class="acoes-pedido">
+            <button
+              class="botao botao--preto botao--largo acoes-pedido__btn"
+              type="button"
+              [disabled]="atualizandoStatus()"
+              (click)="atualizarStatus('Entregue')"
+            >
+              {{ atualizandoStatus() ? 'Atualizando...' : 'Marcar como Entregue' }}
+            </button>
+            <button
+              class="botao botao--erro botao--largo acoes-pedido__btn"
+              type="button"
+              [disabled]="atualizandoStatus()"
+              (click)="atualizarStatus('Cancelado')"
+            >
+              Cancelar pedido
+            </button>
+          </div>
+        }
+
+        @if (mensagem()) {
+          <p class="alerta-form alerta-form--sucesso" role="status">{{ mensagem() }}</p>
+        }
+        @if (erro()) {
+          <p class="alerta-form alerta-form--erro" role="alert">{{ erro() }}</p>
+        }
+      </aside>
+    </div>
+  } @else {
+    <p class="lista-vazia">Nenhum pedido disponível.</p>
+  }
+</div>

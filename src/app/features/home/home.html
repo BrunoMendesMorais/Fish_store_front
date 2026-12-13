@@ -1,1 +1,30 @@
-<p>home works!</p>
+<img class="banner" src="images/banner.png" alt="Pirarucu nadando">
+<div class="container">
+  <app-barra-busca class="home__busca" [categorias]="categorias()" rotaBusca="/produtos"/>
+  @if (erroCategorias(); as erro) {
+    <div role="alert">
+      <p>{{ erro }}</p>
+      <button type="button" (click)="tentarCarregarNovamente()">Tentar carregar novamente</button>
+    </div>
+  }
+
+  <section aria-label="Vitrine de produtos">
+    <div class="grade-produtos">
+      @if (carregandoProdutos()) {
+        <p role="status">Carregando produtos...</p>
+      } @else if (erroProdutos(); as erro) {
+        <div role="alert">
+          <p>{{ erro }}</p>
+          <button type="button" (click)="tentarCarregarNovamente()">Tentar novamente</button>
+        </div>
+      } @else {
+        @for (produto of produtos(); track produto.id_produto) {
+          <app-card-produto [produto]="produto" [rota]="['/produtos', produto.id_produto]"/>
+        }
+        @empty {
+          <p class="lista-vazia">Nenhum produto cadastrado no momento.</p>
+        }
+      }
+    </div>
+  </section>
+</div>

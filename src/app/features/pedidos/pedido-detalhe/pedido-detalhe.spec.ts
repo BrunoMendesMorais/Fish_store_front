@@ -1,4 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { PedidoDetalhe } from './pedido-detalhe';
 
 describe('PedidoDetalhe', () => {
@@ -8,6 +11,7 @@ describe('PedidoDetalhe', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PedidoDetalhe],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PedidoDetalhe);

@@ -1,1 +1,81 @@
-<p>cadastro-usuario works!</p>
+<main class="container">
+  <app-botao-voltar class="topo" rota="/login" />
+
+  <div class="auth">
+    <h1 class="titulo-pagina auth__titulo">Cadastrar</h1>
+
+    <div class="auth__envelope">
+      <form class="auth__caixa" [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+        <div class="campo campo--curto">
+          <label for="cad-nome">Nome</label>
+          <input
+            id="cad-nome"
+            type="text"
+            autocomplete="name"
+            maxlength="100"
+            formControlName="nome"
+          >
+          @if (erroCampo('nome'); as msg) {
+            <span class="auth__campo-erro" role="alert">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="cad-telefone">Telefone</label>
+          <input
+            id="cad-telefone"
+            type="tel"
+            autocomplete="tel"
+            maxlength="20"
+            placeholder="55 99 9999-9999"
+            formControlName="telefone"
+          >
+          <span class="texto-auxiliar">Informe 12 dígitos (DDI + DDD + número)</span>
+          @if (erroCampo('telefone'); as msg) {
+            <span class="auth__campo-erro" role="alert">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="cad-email">Email</label>
+          <input
+            id="cad-email"
+            type="email"
+            autocomplete="email"
+            maxlength="150"
+            formControlName="email"
+          >
+          @if (erroCampo('email'); as msg) {
+            <span class="auth__campo-erro" role="alert">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="cad-senha">Senha</label>
+          <input
+            id="cad-senha"
+            type="password"
+            autocomplete="new-password"
+            maxlength="72"
+            formControlName="senha"
+          >
+          <span class="texto-auxiliar">Mínimo de 8 caracteres</span>
+          @if (erroCampo('senha'); as msg) {
+            <span class="auth__campo-erro" role="alert">{{ msg }}</span>
+          }
+        </div>
+
+        @if (erroGeral(); as msgGeral) {
+          <p class="auth__erro" role="alert">{{ msgGeral }}</p>
+        }
+
+        <button class="botao botao--preto auth__botao" type="submit" [disabled]="carregando()">
+          {{ carregando() ? 'Cadastrando...' : 'Cadastrar' }}
+        </button>
+        <a class="auth__link" routerLink="/login">já tenho cadastro</a>
+      </form>
+
+      <img class="auth__arte" src="images/logo.png" alt="">
+    </div>
+  </div>
+</main>

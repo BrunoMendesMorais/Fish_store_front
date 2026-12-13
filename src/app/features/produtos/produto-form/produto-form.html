@@ -1,1 +1,203 @@
-<p>produto-form works!</p>
+<div class="container cadastro-produto">
+  <app-botao-voltar class="topo" rota="/adm/lista-produto" />
+
+  <h1 class="titulo-secao">
+    {{ modoEdicao() ? (produtoAtual()?.nome ?? 'Editar Produto') : 'Cadastrar Produto' }}
+  </h1>
+
+  @if (carregando()) {
+    <p class="lista-vazia" role="status">Carregando dados do produto...</p>
+  } @else {
+    <form class="cadastro-produto__form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <div class="cadastro-produto__status">
+        <span>Status:</span>
+        <button
+          class="botao-status"
+          type="button"
+          [attr.aria-pressed]="form.controls.status.value === 'ativo'"
+          (click)="alternarStatus()"
+        >
+          <img src="images/icons/selecionado.png" alt="">
+          <span>
+            {{ form.controls.status.value === 'ativo' ? 'Disponivel para venda' : 'Indisponível para venda' }}
+          </span>
+        </button>
+      </div>
+
+      <div class="campo campo--largo">
+        <label for="prod-nome">Nome do produto</label>
+        <input
+          id="prod-nome"
+          formControlName="nome"
+          type="text"
+          maxlength="150"
+        >
+        @if (campoInvalido('nome')) {
+          <span class="campo__erro" role="alert">{{ mensagemCampo('nome') }}</span>
+        }
+      </div>
+
+      <div class="campo campo--largo">
+        <label for="prod-descricao">Descrição curta</label>
+        <textarea
+          id="prod-descricao"
+          formControlName="descricao"
+          maxlength="500"
+        ></textarea>
+        @if (campoInvalido('descricao')) {
+          <span class="campo__erro" role="alert">{{ mensagemCampo('descricao') }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="prod-preco">Preço un</label>
+        <input
+          id="prod-preco"
+          formControlName="preco_unidade"
+          type="number"
+          min="0"
+          step="0.01"
+        >
+        @if (campoInvalido('preco_unidade')) {
+          <span class="campo__erro" role="alert">{{ mensagemCampo('preco_unidade') }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="prod-desconto">Desconto</label>
+        <input
+          id="prod-desconto"
+          formControlName="desconto"
+          type="number"
+          min="0"
+          step="0.01"
+        >
+        @if (campoInvalido('desconto')) {
+          <span class="campo__erro" role="alert">{{ mensagemCampo('desconto') }}</span>
+        } @else if (form.hasError('descontoMaiorQuePreco') && (form.controls.desconto.touched || form.controls.preco_unidade.touched)) {
+          <span class="campo__erro" role="alert">O desconto não pode superar o preço unitário.</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="prod-preco-final">Preço final</label>
+        <input
+          id="prod-preco-final"
+          type="text"
+          [value]="precoFinalPreview() | precoBrl"
+          readonly
+        >
+      </div>
+
+      <div class="campo campo--estoque">
+        <label for="prod-estoque">Estoque</label>
+        <input
+          id="prod-estoque"
+          formControlName="estoque"
+          type="number"
+          min="0"
+          step="1"
+        >
+        @if (campoInvalido('estoque')) {
+          <span class="campo__erro" role="alert">{{ mensagemCampo('estoque') }}</span>
+        }
+      </div>
+
+      <div class="cadastro-produto__categorias">
+        <span>Categoria</span>
+        <div class="chips" role="radiogroup" aria-label="Categoria">
+          @for (cat of categorias(); track cat.id_categoria) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-pressed]="form.controls.id_categoria.value === cat.id_categoria"
+              [attr.aria-checked]="form.controls.id_categoria.value === cat.id_categoria"
+              (click)="selecionarCategoria(cat.id_categoria)"
+            >
+              {{ cat.nome }}
+            </button>
+          } @empty {
+            <span class="texto-auxiliar">Nenhuma categoria cadastrada.</span>
+          }
+        </div>
+        @if (campoInvalido('id_categoria')) {
+          <span class="campo__erro" role="alert">{{ mensagemCampo('id_categoria') }}</span>
+        }
+      </div>
+
+      @if (erro()) {
+        <p class="alerta-form alerta-form--erro campo--largo" role="alert">{{ erro() }}</p>
+      }
+      @if (mensagem()) {
+        <p class="alerta-form alerta-form--sucesso campo--largo" role="status">{{ mensagem() }}</p>
+      }
+
+      <div class="cadastro-produto__botoes">
+        @if (modoEdicao()) {
+          <button
+            class="botao botao--erro"
+            type="button"
+            [disabled]="salvando() || excluindo()"
+            (click)="excluirProduto()"
+          >
+            {{ excluindo() ? 'Excluindo...' : 'Excluir produto' }}
+          </button>
+        }
+        <a class="botao botao--cinza" routerLink="/adm/lista-produto">Cancelar</a>
+        <button class="botao botao--preto" type="submit" [disabled]="salvando() || excluindo()">
+          {{ salvando() ? 'Salvando...' : (modoEdicao() ? 'Salvar' : 'Cadastrar') }}
+        </button>
+      </div>
+    </form>
+
+    <section class="imagens">
+      <h2 class="titulo-secao">Imagens do produto</h2>
+      <p class="texto-auxiliar imagens__dica">
+        Máximo de 4 imagens (1 definida como capa). Formatos aceitos: .jpg, .jpeg, .png, .webp até 2 MB.
+      </p>
+
+      @if (erroImagem()) {
+        <p class="alerta-form alerta-form--erro imagens__dica" role="alert">{{ erroImagem() }}</p>
+      }
+
+      <div class="imagens__grade">
+        @for (img of imagensExibidas(); track img.id_img_produto; let idx = $index) {
+          <div class="imagens__item" [class.imagens__item--capa]="img.capa">
+            <div class="imagens__foto">
+              <img [src]="img.url_img" [alt]="'Imagem ' + (idx + 1) + ' do produto'">
+              <button
+                class="botao-icone"
+                type="button"
+                [attr.aria-label]="'Remover imagem ' + (idx + 1)"
+                [disabled]="enviandoImagem()"
+                (click)="removerImagem(img.id_img_produto)"
+              >
+                <img src="images/icons/lixeira.png" alt="">
+              </button>
+            </div>
+            <button
+              class="imagens__capa"
+              type="button"
+              [disabled]="enviandoImagem() || img.capa"
+              (click)="definirCapa(img.id_img_produto)"
+            >
+              {{ img.capa ? 'capa' : 'definir como capa' }}
+            </button>
+          </div>
+        }
+
+        @if (imagensExibidas().length < 4) {
+          <label class="imagens__adicionar" aria-label="Adicionar imagem do produto">
+            +
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              [disabled]="enviandoImagem() || salvando()"
+              (change)="selecionarArquivoImagem($event)"
+            >
+          </label>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,19 @@
+<div class="container">
+  <app-botao-voltar class="topo" rota="/" />
+
+  @if (carregando() && !compra()) {
+    <p role="status">Carregando confirmação...</p>
+  } @else if (erro(); as mensagemErro) {
+    <p role="alert">{{ mensagemErro }}</p>
+  } @else if (compra(); as pedido) {
+    <section class="confirmacao">
+      <img class="confirmacao__icone" src="images/icons/sucesso.png" alt="Compra confirmada">
+      <h1 class="confirmacao__titulo">Compra finalizada com sucesso!</h1>
+      <p class="confirmacao__titulo">Em breve no endereço em {{ pedido.endereco.cidade }}</p>
+      <p class="confirmacao__codigo">Código da venda: {{ codigoVenda() }}</p>
+      <a class="botao botao--preto confirmacao__botao" routerLink="/pedidos">Ver minhas compras</a>
+    </section>
+  } @else {
+    <p class="lista-vazia">Confirmação de compra não encontrada.</p>
+  }
+</div>

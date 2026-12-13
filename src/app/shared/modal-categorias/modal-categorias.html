@@ -1,0 +1,133 @@
+@if (aberto()) {
+  <div
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-modal-categorias"
+    (click)="aoClicarBackdrop($event)"
+  >
+    <div class="modal-caixa">
+      <div class="modal-topo">
+        <h2 class="titulo-secao" id="titulo-modal-categorias">Gerenciar Categorias</h2>
+        <button
+          class="modal-fechar"
+          type="button"
+          aria-label="Fechar modal"
+          [disabled]="salvando()"
+          (click)="fechar.emit()"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form class="modal-nova" (ngSubmit)="adicionar()">
+        <div class="campo modal-nova__campo">
+          <label for="nova-categoria">Nova categoria</label>
+          <input
+            id="nova-categoria"
+            name="novaCategoria"
+            type="text"
+            maxlength="100"
+            placeholder="Ex.: Iscas artificiais"
+            [ngModel]="novaCategoria()"
+            (ngModelChange)="novaCategoria.set($event)"
+            [disabled]="salvando()"
+          >
+        </div>
+        <button
+          class="botao botao--preto modal-nova__botao"
+          type="submit"
+          [disabled]="salvando()"
+        >
+          {{ salvando() ? 'Salvando...' : 'Adicionar' }}
+        </button>
+      </form>
+
+      @if (erroLocal() || erro()) {
+        <p class="modal-feedback modal-feedback--erro" role="alert">
+          {{ erroLocal() || erro() }}
+        </p>
+      }
+      @if (mensagem()) {
+        <p class="modal-feedback modal-feedback--sucesso" role="status">
+          {{ mensagem() }}
+        </p>
+      }
+
+      <ul class="modal-lista" aria-label="Categorias cadastradas">
+        @for (cat of categorias(); track cat.id_categoria) {
+          <li class="modal-lista__item">
+            @if (editandoId() === cat.id_categoria) {
+              <input
+                class="modal-lista__input"
+                type="text"
+                maxlength="100"
+                [attr.aria-label]="'Editar nome da categoria ' + cat.nome"
+                [ngModel]="nomeEdicao()"
+                (ngModelChange)="nomeEdicao.set($event)"
+                [disabled]="salvando()"
+              >
+              <div class="modal-lista__acoes">
+                <button
+                  class="botao botao--preto modal-lista__btn"
+                  type="button"
+                  [disabled]="salvando()"
+                  (click)="salvarEdicao(cat.id_categoria)"
+                >
+                  Salvar
+                </button>
+                <button
+                  class="botao botao--cinza modal-lista__btn"
+                  type="button"
+                  [disabled]="salvando()"
+                  (click)="cancelarEdicao()"
+                >
+                  Cancelar
+                </button>
+              </div>
+            } @else {
+              <span class="modal-lista__nome">{{ cat.nome }}</span>
+              <div class="modal-lista__acoes">
+                <button
+                  class="botao-icone"
+                  type="button"
+                  [attr.aria-label]="'Editar categoria ' + cat.nome"
+                  [disabled]="salvando()"
+                  (click)="iniciarEdicao(cat)"
+                >
+                  <img src="images/icons/editar.png" alt="">
+                </button>
+                <button
+                  class="botao-icone"
+                  type="button"
+                  [attr.aria-label]="'Excluir categoria ' + cat.nome"
+                  [disabled]="salvando()"
+                  (click)="excluirCategoria(cat.id_categoria)"
+                >
+                  <img src="images/icons/lixeira.png" alt="">
+                </button>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="texto-auxiliar">Nenhuma categoria cadastrada.</li>
+        }
+      </ul>
+
+      <p class="texto-auxiliar">
+        Categorias vinculadas a produtos não podem ser excluídas.
+      </p>
+
+      <div class="modal-rodape">
+        <button
+          class="botao botao--cinza"
+          type="button"
+          [disabled]="salvando()"
+          (click)="fechar.emit()"
+        >
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,142 @@
+:host {
+  display: block;
+}
+
+.item-carrinho {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "imagem info acoes"
+    "imagem info rodape";
+  gap: var(--espaco-1) var(--espaco-4);
+  padding: 12px 14px;
+  border: 1px solid #BDBDBD;
+  background: var(--cor-cinza);
+}
+
+.item-carrinho--selecionado {
+  border: 3px solid var(--cor-selecionado);
+}
+
+.item-carrinho--apagado > :not(.item-carrinho__acoes) {
+  opacity: 0.45;
+}
+
+.item-carrinho__imagem {
+  grid-area: imagem;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+}
+
+.item-carrinho__info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.item-carrinho__nome {
+  font-size: var(--fonte-pequena);
+  font-weight: 400;
+  word-break: break-word;
+}
+
+.item-carrinho__preco {
+  font-size: var(--fonte-pequena);
+}
+
+.item-carrinho__ver {
+  margin-top: auto;
+  padding: 4px 24px;
+  border-radius: 10px;
+}
+
+.item-carrinho__acoes {
+  grid-area: acoes;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.item-carrinho__marcar {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--cor-borda);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.item-carrinho__marcar[aria-pressed="true"] {
+  border: none;
+}
+
+.item-carrinho__marcar img {
+  width: 100%;
+  height: 100%;
+}
+
+.item-carrinho__rodape {
+  grid-area: rodape;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.item-carrinho__indisponivel-bloco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.item-carrinho__quantidade-texto {
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-pequena);
+  white-space: nowrap;
+}
+
+.item-carrinho__aviso {
+  color: var(--cor-erro);
+  font-size: var(--fonte-mini);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .item-carrinho {
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: var(--espaco-1) var(--espaco-2);
+    padding: 10px;
+  }
+
+  .item-carrinho__imagem {
+    width: 76px;
+    height: 76px;
+  }
+
+  .item-carrinho__ver {
+    padding: 3px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .item-carrinho {
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-areas:
+      "imagem info"
+      "acoes rodape";
+  }
+
+  .item-carrinho__imagem {
+    width: 64px;
+    height: 64px;
+  }
+
+  .item-carrinho__acoes {
+    justify-content: flex-start;
+  }
+}

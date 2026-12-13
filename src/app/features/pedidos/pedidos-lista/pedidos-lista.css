@@ -1,0 +1,13 @@
+.pedidos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 1000px;
+  margin: var(--espaco-4) auto 0;
+}
+
+.pedidos__data {
+  margin-bottom: var(--espaco-2);
+  font-size: var(--fonte-pequena);
+  font-weight: 400;
+}

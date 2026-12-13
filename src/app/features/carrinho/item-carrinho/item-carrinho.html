@@ -1,0 +1,59 @@
+<article
+  class="item-carrinho"
+  [class.item-carrinho--selecionado]="modo() === 'selecionavel' && selecionado() && !indisponivel()"
+  [class.item-carrinho--apagado]="(modo() === 'selecionavel' && !selecionado()) || indisponivel()"
+>
+  <img class="item-carrinho__imagem" [src]="imagem()" [alt]="nome()">
+
+  <div class="item-carrinho__info">
+    <h3 class="item-carrinho__nome">{{ nome() }}</h3>
+    @if (precoAntigo() > preco()) {
+      <span class="preco-antigo">{{ precoAntigo() | precoBrl }}</span>
+    }
+    <span class="item-carrinho__preco">{{ preco() | precoBrl }}</span>
+    <a class="botao-pilula item-carrinho__ver" [routerLink]="rotaProduto()">Ver produto</a>
+  </div>
+
+  <div class="item-carrinho__acoes">
+    @if (modo() === 'selecionavel' && !indisponivel()) {
+      <button
+        class="item-carrinho__marcar"
+        type="button"
+        [attr.aria-pressed]="selecionado()"
+        [attr.aria-label]="(selecionado() ? 'Desmarcar ' : 'Selecionar ') + nome()"
+        (click)="alternarSelecao()"
+      >
+        @if (selecionado()) {
+          <img src="images/icons/sucesso.png" alt="">
+        }
+      </button>
+    }
+    @if (modo() !== 'leitura') {
+      <button
+        class="botao-icone item-carrinho__remover"
+        type="button"
+        [attr.aria-label]="'Remover ' + nome()"
+        (click)="removerItem()"
+      >
+        <img src="images/icons/lixeira.png" alt="">
+      </button>
+    }
+  </div>
+
+  <div class="item-carrinho__rodape">
+    @if (modo() === 'leitura') {
+      <span class="item-carrinho__quantidade-texto">{{ quantidade() }}un</span>
+    } @else if (indisponivel()) {
+      <div class="item-carrinho__indisponivel-bloco">
+        <span class="item-carrinho__aviso">indisponível</span>
+        <app-quantidade-controle [quantidade]="quantidade()" [desabilitado]="true" />
+      </div>
+    } @else {
+      <app-quantidade-controle
+        [quantidade]="quantidade()"
+        [maximo]="maximo()"
+        (alterada)="alterarQuantidade($event)"
+      />
+    }
+  </div>
+</article>

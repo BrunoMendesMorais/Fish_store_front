@@ -1,0 +1,28 @@
+.endereco-form-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  max-width: 720px;
+  margin: var(--espaco-5) auto 0;
+}
+
+.endereco-form-pagina__botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+}
+
+.endereco-form-pagina__erro {
+  color: var(--cor-erro);
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .endereco-form-pagina__botoes {
+    flex-direction: column-reverse;
+  }
+
+  .endereco-form-pagina__botoes .botao {
+    width: 100%;
+  }
+}
