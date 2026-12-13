@@ -42,10 +42,10 @@
 
       <div class="produto__botoes">
         @if (disponivel()) {
-          <a class="botao botao--secundario produto__btn" routerLink="/carrinho">
-            No carrinho <img src="images/icons/carrinho-claro.png" alt="">
-          </a>
-          <a class="botao botao--preto produto__btn" routerLink="/pedidos/novo">Comprar</a>
+          <button class="botao botao--secundario produto__btn" type="button" (click)="adicionarAoCarrinho()">
+            Adicionar ao carrinho <img src="images/icons/carrinho-claro.png" alt="">
+          </button>
+          <button class="botao botao--preto produto__btn" type="button" (click)="comprarAgora()">Comprar agora</button>
         } @else {
           <button class="botao botao--secundario produto__btn" type="button" disabled>
             No carrinho <img src="images/icons/carrinho-claro.png" alt="">
@@ -53,6 +53,10 @@
           <button class="botao botao--preto produto__btn" type="button" disabled>Comprar</button>
         }
       </div>
+
+      @if (mensagemCarrinho()) {
+        <p class="produto__aviso" role="status">{{ mensagemCarrinho() }}</p>
+      }
 
       @if (!disponivel()) {
         <p class="produto__aviso produto__aviso--erro" role="status">

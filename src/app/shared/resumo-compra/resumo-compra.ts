@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PrecoBrlPipe } from '../pipes/preco-brl-pipe';
 
@@ -18,4 +18,5 @@ export class ResumoCompra {
   readonly textoBotao = input<string | null>(null);
   readonly rotaBotao = input<string | readonly (string | number)[] | null>(null);
   readonly desabilitado = input<boolean>(false);
+  readonly acionarBotao = output<void>();
 }

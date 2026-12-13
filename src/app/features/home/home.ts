@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { CATEGORIAS_EXEMPLO, PRODUTOS_EXEMPLO } from '../../model/dadosExemplo';
+import { Component, computed, inject } from '@angular/core';
+import { CATEGORIAS_EXEMPLO } from '../../model/dadosExemplo';
+import { LojaService } from '../../core/loja/loja.service';
 import { BarraBusca } from '../../shared/barra-busca/barra-busca';
 import { CardProduto } from '../produtos/card-produto/card-produto';
 
@@ -10,6 +11,9 @@ import { CardProduto } from '../produtos/card-produto/card-produto';
   styleUrl: './home.css',
 })
 export class Home {
+  private readonly loja = inject(LojaService);
   protected readonly categorias = CATEGORIAS_EXEMPLO;
-  protected readonly produtos = PRODUTOS_EXEMPLO.filter((p) => p.status === 'ativo').slice(0, 12);
+  protected readonly produtos = computed(() =>
+    this.loja.produtos().filter((produto) => produto.status === 'ativo').slice(0, 12),
+  );
 }

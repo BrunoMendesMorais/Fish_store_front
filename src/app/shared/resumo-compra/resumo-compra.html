@@ -20,12 +20,17 @@
 
   @if (textoBotao(); as texto) {
     @if (rotaBotao(); as destino) {
-      <a class="botao botao--preto resumo__botao" [routerLink]="destino">{{ texto }}</a>
+      @if (desabilitado()) {
+        <button class="botao botao--preto resumo__botao" type="button" disabled>{{ texto }}</button>
+      } @else {
+        <a class="botao botao--preto resumo__botao" [routerLink]="destino">{{ texto }}</a>
+      }
     } @else {
       <button
         class="botao botao--preto resumo__botao"
         type="button"
         [disabled]="desabilitado()"
+        (click)="acionarBotao.emit()"
       >
         {{ texto }}
       </button>

@@ -8,6 +8,7 @@ export interface UsuarioAutenticado {
   email: string;
   telefone: string;
   perfil: PerfilAcesso;
+  link_imagem?: string;
 }
 
 interface Conta extends UsuarioAutenticado {
@@ -23,6 +24,7 @@ export interface DadosCadastroCliente {
 
 const CHAVE_SESSAO = 'fish-store-sessao';
 const CHAVE_CLIENTES = 'fish-store-clientes';
+const CHAVE_PERFIL = 'fish-store-perfil:';
 
 const CONTAS_DEMO: Conta[] = [
   {
@@ -57,7 +59,8 @@ export class AuthService {
 
     if (!conta) return null;
 
-    const { senha: _senha, ...usuario } = conta;
+    const { senha: _senha, ...contaSemSenha } = conta;
+    const usuario = this.aplicarPreferencias(contaSemSenha);
     this.salvarSessao(usuario);
     this.sessaoAtual.set(usuario);
     return usuario;
@@ -98,6 +101,24 @@ export class AuthService {
     }
   }
 
+  atualizarPerfil(nome: string, telefone: string): void {
+    const atual = this.sessaoAtual();
+    if (!atual) return;
+    const atualizado = { ...atual, nome: nome.trim(), telefone: telefone.trim() };
+    this.sessaoAtual.set(atualizado);
+    this.salvarPreferencias(atualizado);
+    this.salvarSessao(atualizado);
+  }
+
+  atualizarImagem(linkImagem: string): void {
+    const atual = this.sessaoAtual();
+    if (!atual) return;
+    const atualizado = { ...atual, link_imagem: linkImagem };
+    this.sessaoAtual.set(atualizado);
+    this.salvarPreferencias(atualizado);
+    this.salvarSessao(atualizado);
+  }
+
   get rotaInicial(): string {
     return this.sessaoAtual()?.perfil === 'adm' ? '/adm' : '/';
   }
@@ -114,6 +135,7 @@ export class AuthService {
         typeof usuario.nome === 'string' &&
         typeof usuario.email === 'string' &&
         typeof usuario.telefone === 'string' &&
+        (usuario.link_imagem === undefined || typeof usuario.link_imagem === 'string') &&
         (usuario.perfil === 'cliente' || usuario.perfil === 'adm')
       ) {
         return usuario;
@@ -165,6 +187,35 @@ export class AuthService {
       localStorage.setItem(CHAVE_CLIENTES, JSON.stringify(this.clientesCadastrados));
     } catch {
       // O cadastro continua disponivel em memoria durante esta navegacao.
+    }
+  }
+
+  private aplicarPreferencias(usuario: UsuarioAutenticado): UsuarioAutenticado {
+    if (!isPlatformBrowser(this.platformId)) return usuario;
+    try {
+      const valor = localStorage.getItem(`${CHAVE_PERFIL}${encodeURIComponent(usuario.email.toLowerCase())}`);
+      if (!valor) return usuario;
+      const preferencias = JSON.parse(valor) as Partial<UsuarioAutenticado>;
+      return {
+        ...usuario,
+        nome: typeof preferencias.nome === 'string' ? preferencias.nome : usuario.nome,
+        telefone: typeof preferencias.telefone === 'string' ? preferencias.telefone : usuario.telefone,
+        link_imagem: typeof preferencias.link_imagem === 'string' ? preferencias.link_imagem : usuario.link_imagem,
+      };
+    } catch {
+      return usuario;
+    }
+  }
+
+  private salvarPreferencias(usuario: UsuarioAutenticado): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    try {
+      localStorage.setItem(
+        `${CHAVE_PERFIL}${encodeURIComponent(usuario.email.toLowerCase())}`,
+        JSON.stringify({ nome: usuario.nome, telefone: usuario.telefone, link_imagem: usuario.link_imagem }),
+      );
+    } catch {
+      // A alteracao de perfil permanece disponivel durante esta sessao.
     }
   }
 }

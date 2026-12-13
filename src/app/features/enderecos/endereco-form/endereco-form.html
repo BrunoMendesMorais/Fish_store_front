@@ -4,15 +4,20 @@
     {{ modoEdicao() ? 'Editar endereço' : 'Novo endereço' }}
   </h1>
 
-  <section class="endereco-form-pagina">
+  <form class="endereco-form-pagina" (ngSubmit)="salvar()">
     <app-endereco-card
-      [endereco]="enderecoInicial()"
+      [endereco]="endereco()"
       [editando]="true"
+      (alteracao)="atualizarEndereco($event)"
     />
+
+    @if (erro()) {
+      <p class="endereco-form-pagina__erro" role="alert">{{ erro() }}</p>
+    }
 
     <div class="endereco-form-pagina__botoes">
       <a class="botao botao--cinza" routerLink="/usuario/enderecos">Cancelar</a>
-      <a class="botao botao--preto" routerLink="/usuario">Salvar Endereço</a>
+      <button class="botao botao--preto" type="submit">Salvar Endereço</button>
     </div>
-  </section>
+  </form>
 </div>

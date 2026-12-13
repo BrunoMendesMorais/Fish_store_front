@@ -18,4 +18,5 @@ export interface EnderecoResumoDados {
 export class EnderecoResumo {
   readonly endereco = input.required<EnderecoResumoDados>();
   readonly rotaAlterar = input<string | readonly string[] | null>(null);
+  readonly queryParams = input<Record<string, string | number> | null>(null);
 }

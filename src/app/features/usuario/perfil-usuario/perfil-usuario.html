@@ -4,12 +4,24 @@
   <div class="perfil">
     <div class="perfil__topo">
       <section class="perfil__dados" aria-label="Dados cadastrais">
-        <h1 class="perfil__nome">{{ usuario.nome }}</h1>
-        <p class="perfil__email">{{ usuario.email }}</p>
-        <p class="texto-suave">{{ usuario.telefone }}</p>
-        <button class="botao-icone perfil__editar" type="button" aria-label="Editar dados">
-          <img src="images/icons/editar.png" alt="">
-        </button>
+        @if (editandoDados()) {
+          <form class="perfil__edicao" (ngSubmit)="salvarPerfil()">
+            <label class="campo">Nome<input name="nome" [(ngModel)]="nomeEditavel" required></label>
+            <label class="campo">Email<input [value]="usuario.email" readonly></label>
+            <label class="campo">Telefone<input name="telefone" [(ngModel)]="telefoneEditavel" required></label>
+            <div class="perfil__edicao-botoes">
+              <button class="botao botao--cinza" type="button" (click)="editandoDados.set(false)">Cancelar</button>
+              <button class="botao botao--preto" type="submit">Salvar dados</button>
+            </div>
+          </form>
+        } @else {
+          <h1 class="perfil__nome">{{ usuario.nome }}</h1>
+          <p class="perfil__email">{{ usuario.email }}</p>
+          <p class="texto-suave">{{ usuario.telefone }}</p>
+          <button class="botao-icone perfil__editar" type="button" aria-label="Editar dados" (click)="iniciarEdicao()">
+            <img src="images/icons/editar.png" alt="">
+          </button>
+        }
       </section>
 
       <div class="perfil__avatar-bloco">
@@ -20,21 +32,30 @@
             type="file"
             accept=".jpg,.jpeg,.png,.webp"
             aria-label="Selecionar foto de perfil"
+            (change)="alterarImagem($event)"
           >
         </label>
         <span class="texto-auxiliar perfil__avatar-dica">.jpg, .jpeg, .png, .webp até 2 MB</span>
       </div>
     </div>
 
+    @if (erroPerfil()) {
+      <p class="perfil__erro" role="alert">{{ erroPerfil() }}</p>
+    }
+
     <h2 class="titulo-secao">Endereços</h2>
 
     <div class="coluna">
-      @for (end of enderecos; track end.id_endereco) {
+      @for (end of enderecos(); track end.id_endereco) {
         <app-endereco-card
           [endereco]="end"
           [acoes]="true"
           [rotaEditar]="['/usuario/enderecos', end.id_endereco, 'editar']"
+          (excluir)="removerEndereco(end.id_endereco)"
         />
+      }
+      @empty {
+        <p class="lista-vazia">Nenhum endereço cadastrado.</p>
       }
     </div>
 

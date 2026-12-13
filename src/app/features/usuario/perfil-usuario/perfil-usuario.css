@@ -39,6 +39,22 @@
   right: var(--espaco-3);
 }
 
+.perfil__edicao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.perfil__edicao-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.perfil__erro {
+  color: var(--cor-erro);
+}
+
 .perfil__avatar-bloco {
   display: flex;
   flex-direction: column;

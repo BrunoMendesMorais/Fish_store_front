@@ -1,6 +1,7 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { LojaService } from '../loja/loja.service';
 
 @Component({
   selector: 'app-header',
@@ -10,6 +11,7 @@ import { AuthService } from '../auth/auth.service';
 })
 export class Header {
   readonly tipo = input<'cliente' | 'adm'>('cliente');
+  protected readonly quantidadeCarrinho = inject(LojaService).quantidadeCarrinho;
 
   constructor(
     private readonly auth: AuthService,

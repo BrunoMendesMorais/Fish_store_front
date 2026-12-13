@@ -1,23 +1,26 @@
 <div class="barra-busca" role="search">
-  <div class="barra-busca__linha">
+  <form class="barra-busca__linha" (ngSubmit)="buscar()">
     <label class="barra-busca__campo">
       <span class="somente-leitor">Buscar produto</span>
-      <input type="search" name="texto" placeholder="">
+      <input
+        type="search"
+        name="texto"
+        placeholder="Buscar produtos"
+        [ngModel]="termo()"
+        (ngModelChange)="termo.set($event)"
+      >
     </label>
 
-    @if (rotaBusca(); as destino) {
-      <a class="botao botao--preto barra-busca__botao" [routerLink]="destino">Buscar</a>
-    } @else {
-      <button class="botao botao--preto barra-busca__botao" type="button">Buscar</button>
-    }
-  </div>
+    <button class="botao botao--preto barra-busca__botao" type="submit">Buscar</button>
+  </form>
 
   <div class="barra-busca__categorias">
     @for (cat of categorias(); track cat.id_categoria) {
       <button
         class="barra-busca__categoria"
         type="button"
-        [attr.aria-pressed]="categoriaAtivaId() === cat.id_categoria"
+        [attr.aria-pressed]="categoriaSelecionada() === cat.id_categoria"
+        (click)="alternarCategoria(cat.id_categoria)"
       >
         {{ cat.nome }}
       </button>

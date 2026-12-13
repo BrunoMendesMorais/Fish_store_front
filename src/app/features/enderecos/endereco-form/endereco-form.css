@@ -12,6 +12,11 @@
   gap: var(--espaco-3);
 }
 
+.endereco-form-pagina__erro {
+  color: var(--cor-erro);
+  text-align: center;
+}
+
 @media (max-width: 767px) {
   .endereco-form-pagina__botoes {
     flex-direction: column-reverse;

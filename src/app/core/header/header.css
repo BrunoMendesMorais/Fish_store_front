@@ -62,9 +62,27 @@
 }
 
 .cabecalho__icone {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.cabecalho__contador {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: var(--cor-preto);
+  color: var(--cor-branco);
+  font-family: sans-serif;
+  font-size: 11px;
+  line-height: 1;
 }
 
 .cabecalho__icone img {

@@ -43,6 +43,9 @@
       @if (tipo() === 'cliente') {
         <a class="cabecalho__icone" routerLink="/carrinho" title="Carrinho" aria-label="Carrinho de compras">
           <img src="images/icons/carrinho.png" alt="">
+          @if (quantidadeCarrinho() > 0) {
+            <span class="cabecalho__contador">{{ quantidadeCarrinho() }}</span>
+          }
         </a>
         <a class="cabecalho__icone" routerLink="/pedidos" title="Histórico de compras" aria-label="Histórico de compras">
           <img src="images/icons/historico.png" alt="">

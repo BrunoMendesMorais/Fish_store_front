@@ -21,6 +21,7 @@
         type="button"
         [attr.aria-pressed]="selecionado()"
         [attr.aria-label]="(selecionado() ? 'Desmarcar ' : 'Selecionar ') + nome()"
+        (click)="alternarSelecao()"
       >
         @if (selecionado()) {
           <img src="images/icons/sucesso.png" alt="">
@@ -28,7 +29,12 @@
       </button>
     }
     @if (modo() !== 'leitura') {
-      <button class="botao-icone item-carrinho__remover" type="button" [attr.aria-label]="'Remover ' + nome()">
+      <button
+        class="botao-icone item-carrinho__remover"
+        type="button"
+        [attr.aria-label]="'Remover ' + nome()"
+        (click)="removerItem()"
+      >
         <img src="images/icons/lixeira.png" alt="">
       </button>
     }
@@ -43,7 +49,11 @@
         <app-quantidade-controle [quantidade]="quantidade()" [desabilitado]="true" />
       </div>
     } @else {
-      <app-quantidade-controle [quantidade]="quantidade()" />
+      <app-quantidade-controle
+        [quantidade]="quantidade()"
+        [maximo]="maximo()"
+        (alterada)="alterarQuantidade($event)"
+      />
     }
   </div>
 </article>

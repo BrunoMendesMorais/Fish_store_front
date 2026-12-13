@@ -3,17 +3,32 @@
 
   <div class="duas-colunas">
     <div class="coluna">
-      <app-endereco-resumo
-        [endereco]="enderecoEntrega"
-        rotaAlterar="/usuario/enderecos"
-      />
+      @if (enderecoEntrega(); as endereco) {
+        <app-endereco-resumo [endereco]="endereco" rotaAlterar="/usuario/enderecos" />
+      }
+
+      <fieldset class="checkout__pagamentos">
+        <legend>Forma de pagamento</legend>
+        @for (pagamento of pagamentos; track pagamento.id) {
+          <label>
+            <input
+              type="radio"
+              name="pagamento"
+              [value]="pagamento.id"
+              [checked]="pagamentoSelecionado() === pagamento.id"
+              (change)="selecionarPagamento(pagamento.id)"
+            >
+            {{ pagamento.nome }}
+          </label>
+        }
+      </fieldset>
 
       <section class="caixa-produtos">
         <h1 class="caixa-produtos__titulo">Produtos</h1>
         <div class="coluna">
-          @for (item of itens; track item.id_item) {
+          @for (item of itens(); track item.id_item) {
             <app-item-carrinho
-              modo="editavel"
+              modo="leitura"
               [nome]="item.produto.nome"
               [imagem]="item.produto.imagens[0].url_img"
               [preco]="item.produto.preco_final_unidade"
@@ -21,6 +36,9 @@
               [quantidade]="item.quantidade"
               [rotaProduto]="['/produtos', item.produto.id_produto]"
             />
+          }
+          @empty {
+            <p class="lista-vazia">Selecione produtos no carrinho para continuar.</p>
           }
         </div>
       </section>
@@ -30,11 +48,12 @@
       <app-resumo-compra
         titulo="Resumo da Compra"
         [mostrarDivisor]="false"
-        [subtotal]="resumoExemplo.subtotal"
-        [desconto]="resumoExemplo.desconto"
-        [total]="resumoExemplo.total"
+        [subtotal]="resumo().subtotal"
+        [desconto]="resumo().desconto"
+        [total]="resumo().total"
         textoBotao="Finalizar Compra"
-        rotaBotao="/pedidos/confirmacao"
+        [desabilitado]="!enderecoEntrega() || itens().length === 0"
+        (acionarBotao)="finalizarCompra()"
       />
     </aside>
   </div>

@@ -3,7 +3,7 @@
   <h1 class="titulo-pagina">Histórico</h1>
 
   <div class="pedidos">
-    @for (grupo of grupos; track grupo.data) {
+    @for (grupo of grupos(); track grupo.data) {
       <section>
         <h2 class="pedidos__data">{{ grupo.data }}</h2>
         <div class="grade-pedidos">
@@ -15,6 +15,9 @@
           }
         </div>
       </section>
+    }
+    @empty {
+      <p class="lista-vazia">Você ainda não fez nenhum pedido. <a routerLink="/produtos">Ver produtos</a></p>
     }
   </div>
 </div>

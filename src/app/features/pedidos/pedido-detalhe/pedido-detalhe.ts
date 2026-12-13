@@ -1,8 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { COMPRAS_EXEMPLO } from '../../../model/dadosExemplo';
+import { LojaService } from '../../../core/loja/loja.service';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 import { ResumoCompra } from '../../../shared/resumo-compra/resumo-compra';
 import { StatusPedido } from '../../../shared/status-pedido/status-pedido';
@@ -15,20 +15,33 @@ import { EnderecoResumo } from '../../enderecos/endereco-resumo/endereco-resumo'
   templateUrl: './pedido-detalhe.html',
   styleUrl: './pedido-detalhe.css',
 })
-export class PedidoDetalhe {
+export class PedidoDetalhe implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly loja = inject(LojaService);
 
   private readonly idRota = toSignal(
     this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
-    { initialValue: COMPRAS_EXEMPLO[0].id_compra },
+    { initialValue: Number(this.route.snapshot.paramMap.get('id')) },
   );
 
   protected readonly compra = computed(
-    () =>
-      COMPRAS_EXEMPLO.find((c) => c.id_compra === this.idRota()) ?? COMPRAS_EXEMPLO[0],
+    () => this.loja.pedidos().find((pedido) => pedido.id_compra === this.idRota()),
   );
 
   protected readonly descontoTotal = computed(
-    () => Math.max(this.compra().sub_total - this.compra().valor_total, 0),
+    () => {
+      const compra = this.compra();
+      return compra ? Math.max(compra.sub_total - compra.valor_total, 0) : 0;
+    },
   );
+
+  ngOnInit(): void {
+    if (!this.compra()) void this.router.navigateByUrl('/pedidos');
+  }
+
+  protected cancelarPedido(): void {
+    const compra = this.compra();
+    if (compra) this.loja.cancelarPedido(compra.id_compra);
+  }
 }

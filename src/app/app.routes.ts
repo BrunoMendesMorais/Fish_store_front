@@ -56,7 +56,7 @@ export const routes: Routes = [
 
       { path: 'pedidos', component: PedidosLista, title: 'Fish Store — Histórico de Pedidos' },
       { path: 'pedidos/novo', component: CheckoutPedido, title: 'Fish Store — Resumo do Pedido' },
-      { path: 'pedidos/confirmacao', component: ConfirmacaoCompra, title: 'Fish Store — Compra Finalizada' },
+      { path: 'pedidos/confirmacao/:id', component: ConfirmacaoCompra, title: 'Fish Store — Compra Finalizada' },
       { path: 'pedidos/:id', component: PedidoDetalhe, title: 'Fish Store — Detalhes do Pedido' },
     ],
   },

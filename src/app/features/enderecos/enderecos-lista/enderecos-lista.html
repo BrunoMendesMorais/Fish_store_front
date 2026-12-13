@@ -4,18 +4,32 @@
 
   <section class="enderecos" role="radiogroup" aria-label="Endereços cadastrados">
     <div class="coluna">
-      @for (end of enderecos; track end.id_endereco) {
+      @for (end of enderecos(); track end.id_endereco) {
         <app-endereco-card
           [endereco]="end"
           [selecionavel]="true"
-          [selecionado]="end.id_endereco === idSelecionado"
+          [selecionado]="end.id_endereco === idSelecionado()"
+          (selecionar)="selecionar(end.id_endereco)"
+          (excluir)="remover(end.id_endereco)"
         />
+      }
+      @empty {
+        <p class="lista-vazia">Você ainda não cadastrou um endereço.</p>
       }
     </div>
 
     <div class="enderecos__botoes">
-      <a class="botao botao--preto enderecos__btn" routerLink="/usuario/enderecos/novo">Novo Endereço</a>
-      <a class="botao botao--preto enderecos__btn" routerLink="/pedidos/novo">Confirmar Endereço</a>
+      <a
+        class="botao botao--preto enderecos__btn"
+        routerLink="/usuario/enderecos/novo"
+        [queryParams]="pedidoId() ? { pedido: pedidoId() } : null"
+      >Novo Endereço</a>
+      <button
+        class="botao botao--preto enderecos__btn"
+        type="button"
+        [disabled]="idSelecionado() === null"
+        (click)="confirmarEndereco()"
+      >Confirmar Endereço</button>
     </div>
   </section>
 </div>

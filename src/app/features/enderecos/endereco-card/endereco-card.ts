@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 export interface EnderecoCardDados {
@@ -12,7 +13,7 @@ export interface EnderecoCardDados {
 
 @Component({
   selector: 'app-endereco-card',
-  imports: [RouterLink],
+  imports: [FormsModule, RouterLink],
   templateUrl: './endereco-card.html',
   styleUrl: './endereco-card.css',
 })
@@ -30,4 +31,11 @@ export class EnderecoCard {
   readonly acoes = input<boolean>(false);
   readonly editando = input<boolean>(false);
   readonly rotaEditar = input<string | readonly (string | number)[] | null>(null);
+  readonly selecionar = output<void>();
+  readonly excluir = output<void>();
+  readonly alteracao = output<Partial<EnderecoCardDados>>();
+
+  protected alterarCampo(campo: keyof EnderecoCardDados, valor: string): void {
+    this.alteracao.emit({ [campo]: valor });
+  }
 }
