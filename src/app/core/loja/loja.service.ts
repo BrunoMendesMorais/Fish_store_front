@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { computed, effect, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Compra } from '../../model/compra';
 import { EnderecoCliente } from '../../model/enderecoCliente';
@@ -6,7 +7,7 @@ import { EnderecoCompra } from '../../model/enderecoCompra';
 import { ItemCarrinho } from '../../model/itemCarrinho';
 import { ItemCompra } from '../../model/itemCompra';
 import { Produto } from '../../model/produto';
-import { ENDERECOS_EXEMPLO, PRODUTOS_EXEMPLO } from '../../model/dadosExemplo';
+import { ENDERECOS_EXEMPLO } from '../../model/dadosExemplo';
 import { AuthService } from '../auth/auth.service';
 
 interface EstadoLoja {
@@ -22,14 +23,17 @@ export interface ResumoCarrinho {
   total: number;
 }
 
-const ESTOQUE_KEY = 'fish-store-estoque';
+const API_BASE_URL = 'http://localhost:3000/api';
 
 @Injectable({ providedIn: 'root' })
 export class LojaService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private emailAtivo = this.auth.usuario()?.email ?? null;
-  readonly produtos = signal<Produto[]>(this.lerProdutos());
+  readonly produtos = signal<Produto[]>([]);
+  readonly carregandoProdutos = signal(false);
+  readonly erroProdutos = signal<string | null>(null);
   private readonly estadoInicial = this.lerEstado(this.emailAtivo);
 
   readonly carrinho = signal<ItemCarrinho[]>(this.estadoInicial.carrinho);
@@ -77,6 +81,25 @@ export class LojaService {
 
   produtoPorId(id: number): Produto | undefined {
     return this.produtos().find((produto) => produto.id_produto === id);
+  }
+
+  carregarProdutos(): void {
+    if (this.carregandoProdutos()) return;
+
+    this.produtos.set([]);
+    this.carregandoProdutos.set(true);
+    this.erroProdutos.set(null);
+    this.http.get<Produto[]>(`${API_BASE_URL}/produtos`).subscribe({
+      next: (produtos) => {
+        this.produtos.set(Array.isArray(produtos) ? produtos : []);
+        this.carregandoProdutos.set(false);
+      },
+      error: () => {
+        this.produtos.set([]);
+        this.erroProdutos.set('Não foi possível carregar os produtos. Verifique se a API está em execução e tente novamente.');
+        this.carregandoProdutos.set(false);
+      },
+    });
   }
 
   adicionarAoCarrinho(idProduto: number): boolean {
@@ -244,7 +267,6 @@ export class LojaService {
         const comprado = itens.find((item) => item.produto.id_produto === produto.id_produto);
         return comprado ? { ...produto, estoque: Math.max(0, produto.estoque - comprado.quantidade) } : produto;
       });
-      this.salvarEstoque(novosProdutos);
       return novosProdutos;
     });
     this.atualizarProdutosNoCarrinho();
@@ -269,7 +291,6 @@ export class LojaService {
         const itemPedido = pedido.itens.find((item) => item.id_produto === produto.id_produto);
         return itemPedido ? { ...produto, estoque: produto.estoque + itemPedido.quantidade } : produto;
       });
-      this.salvarEstoque(produtosAtualizados);
       return produtosAtualizados;
     });
     this.atualizarProdutosNoCarrinho();
@@ -347,34 +368,6 @@ export class LojaService {
         indisponivel: produto.status !== 'ativo' || produto.estoque <= 0,
       }];
     });
-  }
-
-  private lerProdutos(): Produto[] {
-    let estoques: Record<string, number> = {};
-    if (isPlatformBrowser(this.platformId)) {
-      try {
-        const valor = localStorage.getItem(ESTOQUE_KEY);
-        if (valor) estoques = JSON.parse(valor) as Record<string, number>;
-      } catch {
-        estoques = {};
-      }
-    }
-
-    return PRODUTOS_EXEMPLO.map((produto) => ({
-      ...produto,
-      estoque: typeof estoques[produto.id_produto] === 'number' ? estoques[produto.id_produto] : produto.estoque,
-      imagens: [...produto.imagens],
-    }));
-  }
-
-  private salvarEstoque(produtos: readonly Produto[]): void {
-    if (!isPlatformBrowser(this.platformId)) return;
-    try {
-      const estoques = Object.fromEntries(produtos.map((produto) => [produto.id_produto, produto.estoque]));
-      localStorage.setItem(ESTOQUE_KEY, JSON.stringify(estoques));
-    } catch {
-      // O estoque atualizado continua na memoria desta sessao.
-    }
   }
 
   private salvarEstado(): void {

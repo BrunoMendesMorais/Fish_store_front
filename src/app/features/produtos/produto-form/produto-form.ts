@@ -2,7 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { CATEGORIAS_EXEMPLO, PRODUTOS_EXEMPLO } from '../../../model/dadosExemplo';
+import { CATEGORIAS_EXEMPLO } from '../../../model/dadosExemplo';
+import { Produto } from '../../../model/produto';
 import { ProdutoImg } from '../../../model/produtoImg';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 import { PrecoBrlPipe } from '../../../shared/pipes/preco-brl-pipe';
@@ -24,15 +25,7 @@ export class ProdutoForm {
   protected readonly categorias = CATEGORIAS_EXEMPLO;
   protected readonly modoEdicao = computed(() => this.idRota() !== null);
 
-  protected readonly produtoAtual = computed(() => {
-    const id = Number(this.idRota());
-    if (!id) return null;
-    return PRODUTOS_EXEMPLO.find((p) => p.id_produto === id) ?? PRODUTOS_EXEMPLO[0];
-  });
+  protected readonly produtoAtual = computed<Produto | null>(() => null);
 
-  protected readonly imagensExibidas = computed<readonly ProdutoImg[]>(() => {
-    const prod = this.produtoAtual();
-    if (prod) return prod.imagens.slice(0, 3);
-    return PRODUTOS_EXEMPLO[0].imagens.slice(0, 3);
-  });
+  protected readonly imagensExibidas = computed<readonly ProdutoImg[]>(() => []);
 }

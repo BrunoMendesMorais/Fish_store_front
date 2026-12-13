@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -15,7 +15,7 @@ import { CardProduto } from '../card-produto/card-produto';
   templateUrl: './lista-produtos.html',
   styleUrl: './lista-produtos.css',
 })
-export class ListaProdutos {
+export class ListaProdutos implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly loja = inject(LojaService);
@@ -30,6 +30,8 @@ export class ListaProdutos {
   );
 
   protected readonly categorias = CATEGORIAS_EXEMPLO;
+  protected readonly carregandoProdutos = this.loja.carregandoProdutos;
+  protected readonly erroProdutos = this.loja.erroProdutos;
   protected readonly termo = computed(() => this.consulta().termo);
   protected readonly categoriaAtivaId = computed(() => this.consulta().categoriaId);
   protected readonly produtos = computed(() => {
@@ -42,6 +44,14 @@ export class ListaProdutos {
       return `${produto.nome} ${produto.descricao}`.toLocaleLowerCase('pt-BR').includes(normalizado);
     });
   });
+
+  ngOnInit(): void {
+    this.loja.carregarProdutos();
+  }
+
+  protected tentarCarregarProdutosNovamente(): void {
+    this.loja.carregarProdutos();
+  }
 
   protected pesquisar(consulta: ConsultaProdutos): void {
     void this.router.navigate([], {

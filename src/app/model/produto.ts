@@ -10,5 +10,6 @@ export interface Produto {
   id_categoria: number;
   estoque: number;
   status: 'ativo' | 'inativo';
+  disponivel?: boolean;
   imagens: ProdutoImg[];
 }
