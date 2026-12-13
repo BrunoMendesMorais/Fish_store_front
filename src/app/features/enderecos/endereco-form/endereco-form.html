@@ -14,10 +14,15 @@
     @if (erro()) {
       <p class="endereco-form-pagina__erro" role="alert">{{ erro() }}</p>
     }
+    @if (erroApi(); as mensagemErro) {
+      <p class="endereco-form-pagina__erro" role="alert">{{ mensagemErro }}</p>
+    }
 
     <div class="endereco-form-pagina__botoes">
       <a class="botao botao--cinza" routerLink="/usuario/enderecos">Cancelar</a>
-      <button class="botao botao--preto" type="submit">Salvar Endereço</button>
+      <button class="botao botao--preto" type="submit" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar endereço' }}
+      </button>
     </div>
   </form>
 </div>

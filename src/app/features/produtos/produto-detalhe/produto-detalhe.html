@@ -1,80 +1,101 @@
 <div class="container">
   <app-botao-voltar class="topo" />
 
-  <section class="produto">
-    <div class="produto__galeria">
-      <img
-        class="produto__imagem-principal"
-        [src]="imagemPrincipal()"
-        [alt]="produto().nome"
-      >
-      <div class="produto__miniaturas">
-        @for (img of produto().imagens; track img.id_img_produto; let idx = $index) {
-          <button
-            type="button"
-            [attr.aria-pressed]="indiceImagemAtiva() === idx"
-            [attr.aria-label]="'Ver imagem ' + (idx + 1)"
-            (click)="selecionarImagem(idx)"
-          >
-            <img [src]="img.url_img" alt="">
-          </button>
-        }
-      </div>
-    </div>
-
-    <div class="produto__info">
-      <h1 class="produto__nome">{{ produto().nome }}</h1>
-      <p class="produto__descricao">{{ produto().descricao }}</p>
-      <p class="produto__estoque">
-        @if (produto().estoque > 0) {
-          estoque: {{ produto().estoque }} un
-        } @else {
-          sem estoque
-        }
-      </p>
-
-      <div class="produto__precos">
-        @if (produto().preco_unidade > produto().preco_final_unidade) {
-          <span class="preco-antigo">{{ produto().preco_unidade | precoBrl }}</span>
-        }
-        <span class="produto__preco">{{ produto().preco_final_unidade | precoBrl }}</span>
+  @if (carregandoProduto() && !produto()) {
+    <p role="status">Carregando produto...</p>
+  } @else if (produto(); as item) {
+    <section class="produto">
+      <div class="produto__galeria">
+        <img class="produto__imagem-principal" [src]="imagemPrincipal()" [alt]="item.nome">
+        <div class="produto__miniaturas">
+          @for (img of item.imagens; track img.id_img_produto; let idx = $index) {
+            <button
+              type="button"
+              [attr.aria-pressed]="indiceImagemAtiva() === idx"
+              [attr.aria-label]="'Ver imagem ' + (idx + 1)"
+              (click)="selecionarImagem(idx)"
+            >
+              <img [src]="img.url_img" alt="">
+            </button>
+          }
+        </div>
       </div>
 
-      <div class="produto__botoes">
-        @if (disponivel()) {
-          <button class="botao botao--secundario produto__btn" type="button" (click)="adicionarAoCarrinho()">
-            Adicionar ao carrinho <img src="images/icons/carrinho-claro.png" alt="">
-          </button>
-          <button class="botao botao--preto produto__btn" type="button" (click)="comprarAgora()">Comprar agora</button>
-        } @else {
-          <button class="botao botao--secundario produto__btn" type="button" disabled>
-            No carrinho <img src="images/icons/carrinho-claro.png" alt="">
-          </button>
-          <button class="botao botao--preto produto__btn" type="button" disabled>Comprar</button>
-        }
-      </div>
-
-      @if (mensagemCarrinho()) {
-        <p class="produto__aviso" role="status">{{ mensagemCarrinho() }}</p>
-      }
-
-      @if (!disponivel()) {
-        <p class="produto__aviso produto__aviso--erro" role="status">
-          Produto indisponível no momento.
+      <div class="produto__info">
+        <h1 class="produto__nome">{{ item.nome }}</h1>
+        <p class="produto__descricao">{{ item.descricao }}</p>
+        <p class="produto__estoque">
+          @if (item.estoque > 0) {
+            estoque: {{ item.estoque }} un
+          } @else {
+            sem estoque
+          }
         </p>
-      }
-    </div>
-  </section>
 
-  <section class="semelhantes">
-    <h2 class="titulo-secao">Semelhantes</h2>
-    <div class="grade-produtos">
-      @for (item of semelhantes(); track item.id_produto) {
-        <app-card-produto
-          [produto]="item"
-          [rota]="['/produtos', item.id_produto]"
-        />
+        <div class="produto__precos">
+          @if (item.preco_unidade > item.preco_final_unidade) {
+            <span class="preco-antigo">{{ item.preco_unidade | precoBrl }}</span>
+          }
+          <span class="produto__preco">{{ item.preco_final_unidade | precoBrl }}</span>
+        </div>
+
+        <div class="produto__botoes">
+          @if (disponivel()) {
+            <button
+              class="botao botao--secundario produto__btn"
+              type="button"
+              [disabled]="alterandoCarrinho()"
+              (click)="adicionarAoCarrinho()"
+            >
+              Adicionar ao carrinho <img src="images/icons/carrinho-claro.png" alt="">
+            </button>
+            <button
+              class="botao botao--preto produto__btn"
+              type="button"
+              [disabled]="alterandoCarrinho()"
+              (click)="comprarAgora()"
+            >Comprar agora</button>
+          } @else {
+            <button class="botao botao--secundario produto__btn" type="button" disabled>
+              Indisponível <img src="images/icons/carrinho-claro.png" alt="">
+            </button>
+            <button class="botao botao--preto produto__btn" type="button" disabled>Comprar</button>
+          }
+        </div>
+
+        @if (mensagemCarrinho()) {
+          <p class="produto__aviso" role="status">{{ mensagemCarrinho() }}</p>
+        }
+        @if (erroCarrinho(); as erro) {
+          <p class="produto__aviso produto__aviso--erro" role="alert">{{ erro }}</p>
+        }
+      </div>
+    </section>
+
+    <section class="semelhantes">
+      <h2 class="titulo-secao">Semelhantes</h2>
+      <div class="grade-produtos">
+        @if (carregandoSemelhantes()) {
+          <p role="status">Carregando produtos semelhantes...</p>
+        } @else {
+          @for (semelhante of semelhantes(); track semelhante.id_produto) {
+            <app-card-produto
+              [produto]="semelhante"
+              [rota]="['/produtos', semelhante.id_produto]"
+            />
+          }
+          @empty {
+            <p class="lista-vazia">Nenhum produto semelhante encontrado.</p>
+          }
+        }
+      </div>
+    </section>
+  } @else {
+    <div role="status">
+      <p>{{ erroProduto() || 'Produto não encontrado.' }}</p>
+      @if (erroProduto()) {
+        <button type="button" (click)="tentarCarregarProduto()">Tentar novamente</button>
       }
     </div>
-  </section>
+  }
 </div>

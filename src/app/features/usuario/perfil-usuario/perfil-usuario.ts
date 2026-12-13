@@ -1,9 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LojaService } from '../../../core/loja/loja.service';
-import { USUARIO_EXEMPLO } from '../../../model/dadosExemplo';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 import { EnderecoCard } from '../../enderecos/endereco-card/endereco-card';
 
@@ -13,7 +12,7 @@ import { EnderecoCard } from '../../enderecos/endereco-card/endereco-card';
   templateUrl: './perfil-usuario.html',
   styleUrl: './perfil-usuario.css',
 })
-export class PerfilUsuario {
+export class PerfilUsuario implements OnInit {
   private readonly loja = inject(LojaService);
 
   constructor(
@@ -26,15 +25,19 @@ export class PerfilUsuario {
   protected nomeEditavel = '';
   protected telefoneEditavel = '';
   protected readonly enderecos = this.loja.enderecos;
+  protected readonly carregandoEnderecos = this.loja.carregandoEnderecos;
+  protected readonly erroEnderecos = this.loja.erroEnderecos;
+
+  ngOnInit(): void {
+    void this.loja.carregarEnderecos();
+  }
 
   protected get usuario() {
-    const usuarioAtual = this.auth.usuario();
-    return {
-      ...USUARIO_EXEMPLO,
-      nome: usuarioAtual?.nome ?? USUARIO_EXEMPLO.nome,
-      email: usuarioAtual?.email ?? USUARIO_EXEMPLO.email,
-      telefone: usuarioAtual?.telefone ?? USUARIO_EXEMPLO.telefone,
-      link_imagem: usuarioAtual?.link_imagem ?? USUARIO_EXEMPLO.link_imagem,
+    return this.auth.usuario() ?? {
+      nome: '',
+      email: '',
+      telefone: '',
+      perfil: 'cliente' as const,
     };
   }
 
@@ -55,7 +58,7 @@ export class PerfilUsuario {
   }
 
   protected removerEndereco(idEndereco: number): void {
-    this.loja.removerEndereco(idEndereco);
+    void this.loja.removerEndereco(idEndereco);
   }
 
   protected alterarImagem(evento: Event): void {

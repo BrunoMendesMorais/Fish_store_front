@@ -1,48 +1,40 @@
 <div class="container">
   <app-botao-voltar class="topo" rota="/adm/pedido" />
 
-  <div class="duas-colunas">
-    <div class="coluna">
-      <app-endereco-resumo [endereco]="compra().endereco" />
+  @if (compra(); as pedido) {
+    <div class="duas-colunas">
+      <div class="coluna">
+        <app-endereco-resumo [endereco]="pedido.endereco" />
 
-      <section class="caixa-produtos">
-        <h1 class="caixa-produtos__titulo">Produtos</h1>
-        <div class="coluna">
-          @for (item of compra().itens; track item.id_item) {
-            <app-item-carrinho
-              modo="leitura"
-              [nome]="item.nome_produto"
-              [imagem]="item.url_img"
-              [preco]="item.preco_unidade - item.desconto"
-              [precoAntigo]="item.preco_unidade"
-              [quantidade]="item.quantidade"
-              [rotaProduto]="['/adm/produtos', item.id_produto, 'editar']"
-            />
-          }
-        </div>
-      </section>
+        <section class="caixa-produtos">
+          <h1 class="caixa-produtos__titulo">Produtos</h1>
+          <div class="coluna">
+            @for (item of pedido.itens; track item.id_item) {
+              <app-item-carrinho
+                modo="leitura"
+                [nome]="item.nome_produto"
+                [imagem]="item.url_img"
+                [preco]="item.preco_unidade - item.desconto"
+                [precoAntigo]="item.preco_unidade"
+                [quantidade]="item.quantidade"
+                [rotaProduto]="['/adm/produtos', item.id_produto, 'editar']"
+              />
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="coluna">
+        <app-resumo-compra
+          titulo="Resumo da Compra"
+          [subtotal]="pedido.sub_total"
+          [desconto]="descontoTotal()"
+          [total]="pedido.valor_total"
+        />
+        <app-status-pedido [status]="pedido.status" />
+      </aside>
     </div>
-
-    <aside class="coluna">
-      <app-resumo-compra
-        titulo="Resumo da Compra"
-        [subtotal]="compra().sub_total"
-        [desconto]="descontoTotal()"
-        [total]="compra().valor_total"
-      />
-
-      <app-status-pedido [status]="compra().status" />
-
-      @if (compra().status === 'Em-aberto') {
-        <div class="acoes-pedido">
-          <button class="botao botao--cinza botao--largo acoes-pedido__btn" type="button">
-            Cancelar venda
-          </button>
-          <button class="botao botao--preto botao--largo acoes-pedido__btn" type="button">
-            Mudar para entregue
-          </button>
-        </div>
-      }
-    </aside>
-  </div>
+  } @else {
+    <p class="lista-vazia">Nenhum pedido disponível.</p>
+  }
 </div>

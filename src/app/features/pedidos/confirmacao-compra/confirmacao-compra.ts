@@ -1,5 +1,5 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, effect, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { RouterLink } from '@angular/router';
@@ -12,9 +12,8 @@ import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
   templateUrl: './confirmacao-compra.html',
   styleUrl: './confirmacao-compra.css',
 })
-export class ConfirmacaoCompra implements OnInit {
+export class ConfirmacaoCompra {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly loja = inject(LojaService);
   private readonly idRota = toSignal(
     this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
@@ -25,8 +24,16 @@ export class ConfirmacaoCompra implements OnInit {
     this.loja.pedidos().find((pedido) => pedido.id_compra === this.idRota()),
   );
   protected readonly codigoVenda = computed(() => this.compra()?.id_compra ?? '');
+  protected readonly carregando = this.loja.carregandoPedido;
+  protected readonly erro = this.loja.erroPedidos;
 
-  ngOnInit(): void {
-    if (!this.compra()) void this.router.navigateByUrl('/pedidos');
+  constructor() {
+    effect(() => {
+      const idCompra = this.idRota();
+      const carregado = this.loja.pedidos().some((pedido) => pedido.id_compra === idCompra);
+      if (Number.isInteger(idCompra) && idCompra > 0 && !carregado) {
+        void this.loja.carregarPedido(idCompra);
+      }
+    });
   }
 }

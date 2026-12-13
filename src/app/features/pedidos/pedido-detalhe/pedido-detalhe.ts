@@ -1,5 +1,5 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, computed, effect, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { LojaService } from '../../../core/loja/loja.service';
@@ -15,9 +15,8 @@ import { EnderecoResumo } from '../../enderecos/endereco-resumo/endereco-resumo'
   templateUrl: './pedido-detalhe.html',
   styleUrl: './pedido-detalhe.css',
 })
-export class PedidoDetalhe implements OnInit {
+export class PedidoDetalhe {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly loja = inject(LojaService);
 
   private readonly idRota = toSignal(
@@ -26,22 +25,27 @@ export class PedidoDetalhe implements OnInit {
   );
 
   protected readonly compra = computed(
-    () => this.loja.pedidos().find((pedido) => pedido.id_compra === this.idRota()),
+    () => this.loja.pedidos().find((pedido) => pedido.id_compra === this.idRota()) ?? null,
   );
+  protected readonly carregando = this.loja.carregandoPedido;
+  protected readonly erro = this.loja.erroPedidos;
+  protected readonly descontoTotal = computed(() => {
+    const compra = this.compra();
+    return compra ? Math.max(compra.sub_total - compra.valor_total, 0) : 0;
+  });
 
-  protected readonly descontoTotal = computed(
-    () => {
-      const compra = this.compra();
-      return compra ? Math.max(compra.sub_total - compra.valor_total, 0) : 0;
-    },
-  );
-
-  ngOnInit(): void {
-    if (!this.compra()) void this.router.navigateByUrl('/pedidos');
+  constructor() {
+    effect(() => {
+      const idCompra = this.idRota();
+      const carregado = this.loja.pedidos().some((pedido) => pedido.id_compra === idCompra);
+      if (Number.isInteger(idCompra) && idCompra > 0 && !carregado) {
+        void this.loja.carregarPedido(idCompra);
+      }
+    });
   }
 
   protected cancelarPedido(): void {
     const compra = this.compra();
-    if (compra) this.loja.cancelarPedido(compra.id_compra);
+    if (compra) void this.loja.cancelarPedido(compra.id_compra);
   }
 }

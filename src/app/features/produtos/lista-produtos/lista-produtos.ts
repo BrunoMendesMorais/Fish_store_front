@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { LojaService } from '../../../core/loja/loja.service';
-import { CATEGORIAS_EXEMPLO } from '../../../model/dadosExemplo';
 import { BarraBusca } from '../../../shared/barra-busca/barra-busca';
 import { ConsultaProdutos } from '../../../shared/barra-busca/barra-busca';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
@@ -29,9 +28,10 @@ export class ListaProdutos implements OnInit {
     { initialValue: { termo: '', categoriaId: null } },
   );
 
-  protected readonly categorias = CATEGORIAS_EXEMPLO;
+  protected readonly categorias = this.loja.categorias;
   protected readonly carregandoProdutos = this.loja.carregandoProdutos;
   protected readonly erroProdutos = this.loja.erroProdutos;
+  protected readonly erroCategorias = this.loja.erroCategorias;
   protected readonly termo = computed(() => this.consulta().termo);
   protected readonly categoriaAtivaId = computed(() => this.consulta().categoriaId);
   protected readonly produtos = computed(() => {
@@ -46,11 +46,13 @@ export class ListaProdutos implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loja.carregarProdutos();
+    void this.loja.carregarProdutos();
+    void this.loja.carregarCategorias();
   }
 
   protected tentarCarregarProdutosNovamente(): void {
-    this.loja.carregarProdutos();
+    void this.loja.carregarProdutos();
+    void this.loja.carregarCategorias();
   }
 
   protected pesquisar(consulta: ConsultaProdutos): void {

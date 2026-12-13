@@ -1,7 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
 import { LojaService } from '../../../core/loja/loja.service';
 import { EnderecoCliente } from '../../../model/enderecoCliente';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
@@ -13,25 +11,48 @@ import { EnderecoCard, EnderecoCardDados } from '../endereco-card/endereco-card'
   templateUrl: './endereco-form.html',
   styleUrl: './endereco-form.css',
 })
-export class EnderecoForm {
-  private readonly route = inject(ActivatedRoute);
+export class EnderecoForm implements OnInit {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly loja = inject(LojaService);
   private readonly idRota = Number(this.route.snapshot.paramMap.get('id')) || null;
-  private readonly pedidoId = toSignal(
-    this.route.queryParamMap.pipe(map((params) => Number(params.get('pedido')) || null)),
-    { initialValue: Number(this.route.snapshot.queryParamMap.get('pedido')) || null },
-  );
 
   protected readonly modoEdicao = signal(this.idRota !== null);
   protected readonly erro = signal('');
-  protected readonly endereco = signal<EnderecoCliente>(this.buscarEnderecoInicial());
+  protected readonly erroApi = this.loja.erroEnderecos;
+  protected readonly salvando = this.loja.salvandoEndereco;
+  protected readonly endereco = signal<EnderecoCliente>({
+    id_endereco: this.idRota ?? 0,
+    id_cliente: 0,
+    cep: '',
+    cidade: '',
+    uf: '',
+    bairro: '',
+    logradouro: '',
+    numero: '',
+  });
+
+  ngOnInit(): void {
+    void this.inicializar();
+  }
+
+  private async inicializar(): Promise<void> {
+    await this.loja.carregarEnderecos();
+    if (this.idRota === null) return;
+
+    const encontrado = this.loja.enderecos().find((endereco) => endereco.id_endereco === this.idRota);
+    if (encontrado) {
+      this.endereco.set(encontrado);
+    } else if (!this.loja.erroEnderecos()) {
+      this.erro.set('Endereço não encontrado.');
+    }
+  }
 
   protected atualizarEndereco(alteracao: Partial<EnderecoCardDados>): void {
     this.endereco.update((atual) => ({ ...atual, ...alteracao }));
   }
 
-  protected salvar(): void {
+  protected async salvar(): Promise<void> {
     const atual = this.endereco();
     const obrigatorios = [atual.cep, atual.cidade, atual.uf, atual.bairro, atual.logradouro, atual.numero];
     if (obrigatorios.some((valor) => !valor.trim())) {
@@ -43,25 +64,8 @@ export class EnderecoForm {
       return;
     }
 
-    this.loja.salvarEndereco({ ...atual, uf: atual.uf.toUpperCase() });
-    void this.router.navigate(['/usuario/enderecos'], {
-      queryParams: this.pedidoId() ? { pedido: this.pedidoId() } : undefined,
-    });
-  }
-
-  private buscarEnderecoInicial(): EnderecoCliente {
-    const salvo = this.idRota === null
-      ? undefined
-      : this.loja.enderecos().find((endereco) => endereco.id_endereco === this.idRota);
-    return salvo ?? {
-      id_endereco: 0,
-      id_cliente: 1,
-      cep: '',
-      cidade: '',
-      uf: '',
-      bairro: '',
-      logradouro: '',
-      numero: '',
-    };
+    this.erro.set('');
+    const idSalvo = await this.loja.salvarEndereco({ ...atual, uf: atual.uf.toUpperCase() });
+    if (idSalvo !== null) void this.router.navigateByUrl('/usuario/enderecos');
   }
 }

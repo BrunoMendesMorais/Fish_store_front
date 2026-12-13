@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { CATEGORIAS_EXEMPLO } from '../../../model/dadosExemplo';
+import { Categoria } from '../../../model/categoria';
 import { Produto } from '../../../model/produto';
 import { ProdutoImg } from '../../../model/produtoImg';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
@@ -22,7 +22,7 @@ export class ProdutoForm {
     { initialValue: null },
   );
 
-  protected readonly categorias = CATEGORIAS_EXEMPLO;
+  protected readonly categorias: readonly Categoria[] = [];
   protected readonly modoEdicao = computed(() => this.idRota() !== null);
 
   protected readonly produtoAtual = computed<Produto | null>(() => null);

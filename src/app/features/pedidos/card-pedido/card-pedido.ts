@@ -19,6 +19,13 @@ export class CardPedido {
   protected readonly linhaEntrega = computed(() => {
     const c = this.compra();
     if (c.status === 'Cancelado') return 'Pedido cancelado';
-    return c.data_entrega ? `Chegou no dia ${c.data_entrega}` : 'Aguardando entrega';
+    if (!c.data_entrega) return 'Aguardando entrega';
+    const data = new Date(c.data_entrega);
+    if (Number.isNaN(data.getTime())) return `Chegou no dia ${c.data_entrega}`;
+    const dataFormatada = new Intl.DateTimeFormat('pt-BR', {
+      dateStyle: 'short',
+      timeZone: 'America/Sao_Paulo',
+    }).format(data);
+    return `Chegou no dia ${dataFormatada}`;
   });
 }

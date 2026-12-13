@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -20,55 +20,60 @@ export class ProdutoDetalhe {
 
   private readonly idRota = toSignal(
     this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
-    { initialValue: 1 },
+    { initialValue: Number(this.route.snapshot.paramMap.get('id')) },
   );
 
-  protected readonly produto = computed(
-    () => this.loja.produtoPorId(this.idRota()) ?? this.loja.produtos()[0],
-  );
-
-  protected readonly indiceImagemAtiva = signal<number>(0);
+  protected readonly produto = this.loja.produtoDetalhe;
+  protected readonly carregandoProduto = this.loja.carregandoProduto;
+  protected readonly erroProduto = this.loja.erroProduto;
+  protected readonly erroCarrinho = this.loja.erroCarrinho;
+  protected readonly carregandoSemelhantes = this.loja.carregandoSemelhantes;
+  protected readonly alterandoCarrinho = this.loja.alterandoCarrinho;
+  protected readonly indiceImagemAtiva = signal(0);
   protected readonly mensagemCarrinho = signal('');
 
   protected readonly imagemPrincipal = computed(() => {
-    const imgs = this.produto().imagens;
-    const idx = this.indiceImagemAtiva();
-    return imgs[idx]?.url_img ?? imgs[0]?.url_img ?? 'images/produtos/produto-vara.png';
+    const imagens = this.produto()?.imagens ?? [];
+    const indice = this.indiceImagemAtiva();
+    return imagens[indice]?.url_img ?? imagens[0]?.url_img ?? 'images/produtos/produto-vara.png';
   });
 
-  protected readonly disponivel = computed(
-    () => !!this.produto() && this.produto().status === 'ativo' && this.produto().estoque > 0,
-  );
+  protected readonly disponivel = computed(() => {
+    const produto = this.produto();
+    return !!produto && produto.status === 'ativo' && produto.estoque > 0;
+  });
 
-  protected readonly semelhantes = computed(() =>
-    this.loja.produtos().filter(
-      (p) => p.id_produto !== this.produto().id_produto && p.status === 'ativo',
-    ).slice(0, 4),
-  );
+  protected readonly semelhantes = this.loja.produtosSemelhantes;
+
+  constructor() {
+    effect(() => {
+      const idProduto = this.idRota();
+      if (!Number.isInteger(idProduto) || idProduto <= 0) return;
+      this.indiceImagemAtiva.set(0);
+      void this.loja.carregarProduto(idProduto);
+      void this.loja.carregarSemelhantes(idProduto);
+    });
+  }
 
   protected selecionarImagem(indice: number): void {
     this.indiceImagemAtiva.set(indice);
   }
 
-  protected adicionarAoCarrinho(): void {
-    this.mensagemCarrinho.set(
-      this.loja.adicionarAoCarrinho(this.produto().id_produto)
-        ? 'Produto adicionado ao carrinho.'
-        : 'Você já atingiu o estoque disponível deste produto.',
-    );
+  protected tentarCarregarProduto(): void {
+    void this.loja.carregarProduto(this.idRota());
   }
 
-  protected comprarAgora(): void {
-    const produtoId = this.produto().id_produto;
-    const adicionado = this.loja.adicionarAoCarrinho(produtoId);
-    const itemExistente = this.loja.carrinho().find((item) => item.produto.id_produto === produtoId);
+  protected async adicionarAoCarrinho(): Promise<void> {
+    const produto = this.produto();
+    if (!produto) return;
+    const adicionado = await this.loja.adicionarAoCarrinho(produto.id_produto);
+    this.mensagemCarrinho.set(adicionado ? 'Produto adicionado ao carrinho.' : '');
+  }
 
-    if (!adicionado && (!itemExistente || itemExistente.indisponivel)) {
-      this.mensagemCarrinho.set('Não foi possível adicionar este produto ao carrinho.');
-      return;
-    }
-
-    if (itemExistente && !itemExistente.selecionado) this.loja.alternarSelecao(itemExistente.id_item);
-    void this.router.navigateByUrl('/pedidos/novo');
+  protected async comprarAgora(): Promise<void> {
+    const produto = this.produto();
+    if (!produto) return;
+    const adicionado = await this.loja.adicionarAoCarrinho(produto.id_produto);
+    if (adicionado) void this.router.navigateByUrl('/pedidos/novo');
   }
 }

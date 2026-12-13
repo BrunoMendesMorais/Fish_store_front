@@ -1,8 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
-import { COMPRAS_EXEMPLO } from '../../../model/dadosExemplo';
+import { Component, computed, signal } from '@angular/core';
+import { Compra } from '../../../model/compra';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
 import { ResumoCompra } from '../../../shared/resumo-compra/resumo-compra';
 import { StatusPedido } from '../../../shared/status-pedido/status-pedido';
@@ -16,19 +13,9 @@ import { EnderecoResumo } from '../../enderecos/endereco-resumo/endereco-resumo'
   styleUrl: './adm-detalhe-pedido.css',
 })
 export class AdmDetalhePedido {
-  private readonly route = inject(ActivatedRoute);
-
-  private readonly idRota = toSignal(
-    this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
-    { initialValue: COMPRAS_EXEMPLO[0].id_compra },
-  );
-
-  protected readonly compra = computed(
-    () =>
-      COMPRAS_EXEMPLO.find((c) => c.id_compra === this.idRota()) ?? COMPRAS_EXEMPLO[0],
-  );
-
-  protected readonly descontoTotal = computed(
-    () => Math.max(this.compra().sub_total - this.compra().valor_total, 0),
-  );
+  protected readonly compra = signal<Compra | null>(null);
+  protected readonly descontoTotal = computed(() => {
+    const compra = this.compra();
+    return compra ? Math.max(compra.sub_total - compra.valor_total, 0) : 0;
+  });
 }

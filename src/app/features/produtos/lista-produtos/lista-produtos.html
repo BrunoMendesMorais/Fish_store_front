@@ -4,11 +4,17 @@
 
   <app-barra-busca
     class="lista-produtos__busca"
-    [categorias]="categorias"
+    [categorias]="categorias()"
     [categoriaAtivaId]="categoriaAtivaId()"
     [termoInicial]="termo()"
     (pesquisarProdutos)="pesquisar($event)"
   />
+  @if (erroCategorias(); as erro) {
+    <div role="alert">
+      <p>{{ erro }}</p>
+      <button type="button" (click)="tentarCarregarProdutosNovamente()">Tentar carregar categorias</button>
+    </div>
+  }
 
   <div class="grade-produtos">
     @if (carregandoProdutos()) {

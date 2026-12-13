@@ -1,20 +1,26 @@
 <div class="container">
   <app-botao-voltar class="topo" />
-  <h1 class="titulo-secao">Informe o endereço para entrega</h1>
+  <h1 class="titulo-secao">Endereço para entrega</h1>
 
   <section class="enderecos" role="radiogroup" aria-label="Endereços cadastrados">
     <div class="coluna">
-      @for (end of enderecos(); track end.id_endereco) {
-        <app-endereco-card
-          [endereco]="end"
-          [selecionavel]="true"
-          [selecionado]="end.id_endereco === idSelecionado()"
-          (selecionar)="selecionar(end.id_endereco)"
-          (excluir)="remover(end.id_endereco)"
-        />
-      }
-      @empty {
-        <p class="lista-vazia">Você ainda não cadastrou um endereço.</p>
+      @if (carregando()) {
+        <p role="status">Carregando endereços...</p>
+      } @else if (erro(); as mensagemErro) {
+        <p role="alert">{{ mensagemErro }}</p>
+      } @else {
+        @for (end of enderecos(); track end.id_endereco) {
+          <app-endereco-card
+            [endereco]="end"
+            [selecionavel]="true"
+            [selecionado]="end.id_endereco === idSelecionado()"
+            (selecionar)="selecionar(end.id_endereco)"
+            (excluir)="remover(end.id_endereco)"
+          />
+        }
+        @empty {
+          <p class="lista-vazia">Você ainda não cadastrou um endereço.</p>
+        }
       }
     </div>
 
@@ -22,14 +28,13 @@
       <a
         class="botao botao--preto enderecos__btn"
         routerLink="/usuario/enderecos/novo"
-        [queryParams]="pedidoId() ? { pedido: pedidoId() } : null"
-      >Novo Endereço</a>
+      >Novo endereço</a>
       <button
         class="botao botao--preto enderecos__btn"
         type="button"
         [disabled]="idSelecionado() === null"
         (click)="confirmarEndereco()"
-      >Confirmar Endereço</button>
+      >Usar este endereço</button>
     </div>
   </section>
 </div>

@@ -1,21 +1,12 @@
-import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { computed, effect, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, effect, inject, Injectable, signal, type WritableSignal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { Categoria } from '../../model/categoria';
 import { Compra } from '../../model/compra';
 import { EnderecoCliente } from '../../model/enderecoCliente';
-import { EnderecoCompra } from '../../model/enderecoCompra';
 import { ItemCarrinho } from '../../model/itemCarrinho';
-import { ItemCompra } from '../../model/itemCompra';
 import { Produto } from '../../model/produto';
-import { ENDERECOS_EXEMPLO } from '../../model/dadosExemplo';
 import { AuthService } from '../auth/auth.service';
-
-interface EstadoLoja {
-  carrinho: ItemCarrinho[];
-  enderecos: EnderecoCliente[];
-  pedidos: Compra[];
-  enderecoSelecionadoId: number | null;
-}
 
 export interface ResumoCarrinho {
   subtotal: number;
@@ -23,23 +14,62 @@ export interface ResumoCarrinho {
   total: number;
 }
 
+interface ItemCarrinhoApi {
+  id_item: number;
+  id_cliente: number;
+  id_produto: number;
+  quantidade: number;
+  nome: string;
+  preco_unidade: number;
+  preco_final_unidade: number;
+  desconto: number;
+  estoque: number;
+  status_produto: 'disponivel' | 'indisponivel';
+  subtotal: number;
+  subtotal_bruto: number;
+  desconto_total: number;
+  url_img: string;
+}
+
 const API_BASE_URL = 'http://localhost:3000/api';
+const REQUISICAO_PRIVADA = { withCredentials: true };
+const IMAGEM_PADRAO = 'images/produtos/produto-vara.png';
 
 @Injectable({ providedIn: 'root' })
 export class LojaService {
-  private readonly platformId = inject(PLATFORM_ID);
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-  private emailAtivo = this.auth.usuario()?.email ?? null;
+  private clienteAtivo: number | null = null;
+  private carregamentoEnderecosPendente: Promise<void> | null = null;
+  private idProdutoSemelhantesAtivo = 0;
+  private idProdutoDetalheAtivo = 0;
+
   readonly produtos = signal<Produto[]>([]);
+  readonly produtoDetalhe = signal<Produto | null>(null);
+  readonly produtosSemelhantes = signal<Produto[]>([]);
+  readonly categorias = signal<Categoria[]>([]);
+  readonly carrinho = signal<ItemCarrinho[]>([]);
+  readonly enderecos = signal<EnderecoCliente[]>([]);
+  readonly pedidos = signal<Compra[]>([]);
+  readonly enderecoSelecionadoId = signal<number | null>(null);
+
   readonly carregandoProdutos = signal(false);
   readonly erroProdutos = signal<string | null>(null);
-  private readonly estadoInicial = this.lerEstado(this.emailAtivo);
-
-  readonly carrinho = signal<ItemCarrinho[]>(this.estadoInicial.carrinho);
-  readonly enderecos = signal<EnderecoCliente[]>(this.estadoInicial.enderecos);
-  readonly pedidos = signal<Compra[]>(this.estadoInicial.pedidos);
-  readonly enderecoSelecionadoId = signal<number | null>(this.estadoInicial.enderecoSelecionadoId);
+  readonly carregandoCategorias = signal(false);
+  readonly erroCategorias = signal<string | null>(null);
+  readonly carregandoProduto = signal(false);
+  readonly erroProduto = signal<string | null>(null);
+  readonly carregandoSemelhantes = signal(false);
+  readonly carregandoCarrinho = signal(false);
+  readonly alterandoCarrinho = signal(false);
+  readonly erroCarrinho = signal<string | null>(null);
+  readonly carregandoEnderecos = signal(false);
+  readonly salvandoEndereco = signal(false);
+  readonly erroEnderecos = signal<string | null>(null);
+  readonly carregandoPedidos = signal(false);
+  readonly carregandoPedido = signal(false);
+  readonly finalizandoCompra = signal(false);
+  readonly erroPedidos = signal<string | null>(null);
 
   readonly itensSelecionados = computed(() =>
     this.carrinho().filter((item) => item.selecionado && !item.indisponivel),
@@ -67,15 +97,16 @@ export class LojaService {
 
   constructor() {
     effect(() => {
-      const email = this.auth.usuario()?.email ?? null;
-      if (email === this.emailAtivo) return;
+      const clienteId = this.idClienteDaSessao();
+      if (clienteId === this.clienteAtivo) return;
 
-      this.emailAtivo = email;
-      const estado = this.lerEstado(email);
-      this.carrinho.set(estado.carrinho);
-      this.enderecos.set(estado.enderecos);
-      this.pedidos.set(estado.pedidos);
-      this.enderecoSelecionadoId.set(estado.enderecoSelecionadoId);
+      this.clienteAtivo = clienteId;
+      this.limparDadosCliente();
+      if (clienteId !== null) {
+        void this.carregarCarrinho();
+        void this.carregarEnderecos();
+        void this.carregarPedidos();
+      }
     });
   }
 
@@ -83,331 +114,504 @@ export class LojaService {
     return this.produtos().find((produto) => produto.id_produto === id);
   }
 
-  carregarProdutos(): void {
+  async carregarProdutos(): Promise<void> {
     if (this.carregandoProdutos()) return;
 
     this.produtos.set([]);
     this.carregandoProdutos.set(true);
     this.erroProdutos.set(null);
-    this.http.get<Produto[]>(`${API_BASE_URL}/produtos`).subscribe({
-      next: (produtos) => {
-        this.produtos.set(Array.isArray(produtos) ? produtos : []);
-        this.carregandoProdutos.set(false);
-      },
-      error: () => {
-        this.produtos.set([]);
-        this.erroProdutos.set('Não foi possível carregar os produtos. Verifique se a API está em execução e tente novamente.');
-        this.carregandoProdutos.set(false);
-      },
-    });
+    try {
+      const produtos = await firstValueFrom(this.http.get<Produto[]>(`${API_BASE_URL}/produtos`));
+      this.produtos.set(Array.isArray(produtos) ? produtos : []);
+    } catch (erro) {
+      this.produtos.set([]);
+      this.erroProdutos.set(this.mensagemErro(erro, 'Não foi possível carregar os produtos.'));
+    } finally {
+      this.carregandoProdutos.set(false);
+    }
   }
 
-  adicionarAoCarrinho(idProduto: number): boolean {
-    this.sincronizarUsuario();
-    const produto = this.produtoPorId(idProduto);
-    if (!produto || produto.status !== 'ativo' || produto.estoque <= 0) return false;
+  async carregarCategorias(): Promise<void> {
+    if (this.carregandoCategorias()) return;
 
-    const existente = this.carrinho().find((item) => item.produto.id_produto === idProduto);
-    if (existente && existente.quantidade >= produto.estoque) return false;
+    this.categorias.set([]);
+    this.carregandoCategorias.set(true);
+    this.erroCategorias.set(null);
+    try {
+      const categorias = await firstValueFrom(this.http.get<Categoria[]>(`${API_BASE_URL}/categorias`));
+      this.categorias.set(Array.isArray(categorias) ? categorias : []);
+    } catch (erro) {
+      this.categorias.set([]);
+      this.erroCategorias.set(this.mensagemErro(erro, 'Não foi possível carregar as categorias.'));
+    } finally {
+      this.carregandoCategorias.set(false);
+    }
+  }
 
-    this.carrinho.update((itens) => {
-      const atual = itens.find((item) => item.produto.id_produto === idProduto);
-      if (atual) {
-        return itens.map((item) =>
-          item.id_item === atual.id_item
-            ? { ...item, produto, quantidade: item.quantidade + 1, selecionado: true, indisponivel: false }
-            : item,
-        );
+  async carregarProduto(idProduto: number): Promise<Produto | null> {
+    this.idProdutoDetalheAtivo = idProduto;
+    this.produtoDetalhe.set(null);
+    this.carregandoProduto.set(true);
+    this.erroProduto.set(null);
+    try {
+      const produto = await firstValueFrom(
+        this.http.get<Produto>(`${API_BASE_URL}/produtos/${idProduto}`),
+      );
+      this.produtos.update((atuais) => [
+        produto,
+        ...atuais.filter((atual) => atual.id_produto !== produto.id_produto),
+      ]);
+      if (this.idProdutoDetalheAtivo === idProduto) this.produtoDetalhe.set(produto);
+      return produto;
+    } catch (erro) {
+      if (this.idProdutoDetalheAtivo === idProduto) {
+        this.produtoDetalhe.set(null);
+        this.erroProduto.set(this.mensagemErro(erro, 'Não foi possível carregar este produto.'));
       }
-
-      const novoId = Math.max(0, ...itens.map((item) => item.id_item)) + 1;
-      return [...itens, { id_item: novoId, produto, quantidade: 1, selecionado: true, indisponivel: false }];
-    });
-    this.salvarEstado();
-    return true;
+      return null;
+    } finally {
+      if (this.idProdutoDetalheAtivo === idProduto) this.carregandoProduto.set(false);
+    }
   }
 
-  definirQuantidade(idItem: number, quantidade: number): void {
-    this.sincronizarUsuario();
-    const item = this.carrinho().find((atual) => atual.id_item === idItem);
-    if (!item || item.indisponivel) return;
+  async carregarSemelhantes(idProduto: number): Promise<void> {
+    this.idProdutoSemelhantesAtivo = idProduto;
+    this.produtosSemelhantes.set([]);
+    this.carregandoSemelhantes.set(true);
+    try {
+      const semelhantes = await firstValueFrom(
+        this.http.get<Produto[]>(`${API_BASE_URL}/produtos/${idProduto}/semelhantes`),
+      );
+      if (this.idProdutoSemelhantesAtivo === idProduto) {
+        this.produtosSemelhantes.set(Array.isArray(semelhantes) ? semelhantes : []);
+      }
+    } catch {
+      if (this.idProdutoSemelhantesAtivo === idProduto) this.produtosSemelhantes.set([]);
+    } finally {
+      if (this.idProdutoSemelhantesAtivo === idProduto) this.carregandoSemelhantes.set(false);
+    }
+  }
 
-    const estoque = this.produtoPorId(item.produto.id_produto)?.estoque ?? 0;
-    const novaQuantidade = Math.min(Math.max(1, Math.floor(quantidade)), estoque);
-    if (novaQuantidade < 1) return;
+  async carregarCarrinho(): Promise<void> {
+    const clienteId = this.clienteIdObrigatorio(this.erroCarrinho);
+    if (clienteId === null) {
+      this.carrinho.set([]);
+      return;
+    }
 
-    this.carrinho.update((itens) =>
-      itens.map((atual) => (atual.id_item === idItem ? { ...atual, quantidade: novaQuantidade } : atual)),
-    );
-    this.salvarEstado();
+    this.carregandoCarrinho.set(true);
+    this.erroCarrinho.set(null);
+    try {
+      const resposta = await firstValueFrom(
+        this.http.get<ItemCarrinhoApi[]>(
+          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens`,
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      const selecaoAtual = new Map(this.carrinho().map((item) => [item.id_item, item.selecionado]));
+      this.carrinho.set(
+        Array.isArray(resposta)
+          ? resposta.map((item) => this.mapearItemCarrinho(item, selecaoAtual.get(item.id_item) ?? true))
+          : [],
+      );
+    } catch (erro) {
+      this.carrinho.set([]);
+      this.erroCarrinho.set(this.mensagemErro(erro, 'Não foi possível carregar o carrinho.'));
+    } finally {
+      this.carregandoCarrinho.set(false);
+    }
+  }
+
+  async adicionarAoCarrinho(idProduto: number, quantidade = 1): Promise<boolean> {
+    const clienteId = this.clienteIdObrigatorio(this.erroCarrinho);
+    if (clienteId === null) return false;
+
+    this.alterandoCarrinho.set(true);
+    this.erroCarrinho.set(null);
+    try {
+      const item = await firstValueFrom(
+        this.http.post<ItemCarrinhoApi>(
+          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens`,
+          { id_produto: idProduto, quantidade },
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      if (item && typeof item.id_item === 'number') {
+        this.carrinho.update((atuais) => {
+          const itemMapeado = this.mapearItemCarrinho(item, true);
+          return [itemMapeado, ...atuais.filter((atual) => atual.id_item !== item.id_item)];
+        });
+      } else {
+        await this.carregarCarrinho();
+      }
+      return true;
+    } catch (erro) {
+      this.erroCarrinho.set(this.mensagemErro(erro, 'Não foi possível adicionar o produto ao carrinho.'));
+      return false;
+    } finally {
+      this.alterandoCarrinho.set(false);
+    }
+  }
+
+  async definirQuantidade(idItem: number, quantidade: number): Promise<void> {
+    const clienteId = this.clienteIdObrigatorio(this.erroCarrinho);
+    if (clienteId === null) return;
+
+    this.alterandoCarrinho.set(true);
+    this.erroCarrinho.set(null);
+    try {
+      await firstValueFrom(
+        this.http.patch<void>(
+          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens/${idItem}`,
+          { quantidade: Math.max(1, Math.floor(quantidade)) },
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      const quantidadeAtualizada = Math.max(1, Math.floor(quantidade));
+      this.carrinho.update((itens) =>
+        itens.map((item) =>
+          item.id_item === idItem ? { ...item, quantidade: quantidadeAtualizada } : item,
+        ),
+      );
+    } catch (erro) {
+      this.erroCarrinho.set(this.mensagemErro(erro, 'Não foi possível atualizar a quantidade.'));
+    } finally {
+      this.alterandoCarrinho.set(false);
+    }
   }
 
   alternarSelecao(idItem: number): void {
-    this.sincronizarUsuario();
     this.carrinho.update((itens) =>
       itens.map((item) =>
-        item.id_item === idItem && !item.indisponivel ? { ...item, selecionado: !item.selecionado } : item,
+        item.id_item === idItem && !item.indisponivel
+          ? { ...item, selecionado: !item.selecionado }
+          : item,
       ),
     );
-    this.salvarEstado();
   }
 
   selecionarTodos(selecionar: boolean): void {
-    this.sincronizarUsuario();
     this.carrinho.update((itens) =>
       itens.map((item) => (item.indisponivel ? item : { ...item, selecionado: selecionar })),
     );
-    this.salvarEstado();
   }
 
-  removerDoCarrinho(idItem: number): void {
-    this.sincronizarUsuario();
-    this.carrinho.update((itens) => itens.filter((item) => item.id_item !== idItem));
-    this.salvarEstado();
+  async removerDoCarrinho(idItem: number): Promise<void> {
+    const clienteId = this.clienteIdObrigatorio(this.erroCarrinho);
+    if (clienteId === null) return;
+
+    this.alterandoCarrinho.set(true);
+    this.erroCarrinho.set(null);
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(
+          `${API_BASE_URL}/usuario/${clienteId}/carrinho/itens/${idItem}`,
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      this.carrinho.update((itens) => itens.filter((item) => item.id_item !== idItem));
+    } catch (erro) {
+      this.erroCarrinho.set(this.mensagemErro(erro, 'Não foi possível remover o produto.'));
+    } finally {
+      this.alterandoCarrinho.set(false);
+    }
   }
 
   selecionarEndereco(idEndereco: number): void {
-    this.sincronizarUsuario();
-    if (!this.enderecos().some((endereco) => endereco.id_endereco === idEndereco)) return;
-    this.enderecoSelecionadoId.set(idEndereco);
-    this.salvarEstado();
+    if (this.enderecos().some((endereco) => endereco.id_endereco === idEndereco)) {
+      this.enderecoSelecionadoId.set(idEndereco);
+    }
   }
 
-  atualizarEnderecoPedido(idCompra: number): boolean {
-    this.sincronizarUsuario();
+  async carregarEnderecos(): Promise<void> {
+    if (this.carregamentoEnderecosPendente) return this.carregamentoEnderecosPendente;
+    const carregamento = this.buscarEnderecosDaApi();
+    this.carregamentoEnderecosPendente = carregamento;
+    try {
+      await carregamento;
+    } finally {
+      if (this.carregamentoEnderecosPendente === carregamento) {
+        this.carregamentoEnderecosPendente = null;
+      }
+    }
+  }
+
+  private async buscarEnderecosDaApi(): Promise<void> {
+    const clienteId = this.clienteIdObrigatorio(this.erroEnderecos);
+    if (clienteId === null) {
+      this.enderecos.set([]);
+      this.enderecoSelecionadoId.set(null);
+      return;
+    }
+
+    this.carregandoEnderecos.set(true);
+    this.erroEnderecos.set(null);
+    try {
+      const resposta = await firstValueFrom(
+        this.http.get<EnderecoCliente[]>(
+          `${API_BASE_URL}/clientes/${clienteId}/enderecos`,
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      const enderecos = Array.isArray(resposta) ? resposta : [];
+      this.enderecos.set(enderecos);
+      if (!enderecos.some((endereco) => endereco.id_endereco === this.enderecoSelecionadoId())) {
+        this.enderecoSelecionadoId.set(enderecos[0]?.id_endereco ?? null);
+      }
+    } catch (erro) {
+      this.enderecos.set([]);
+      this.enderecoSelecionadoId.set(null);
+      this.erroEnderecos.set(this.mensagemErro(erro, 'Não foi possível carregar os endereços.'));
+    } finally {
+      this.carregandoEnderecos.set(false);
+    }
+  }
+
+  async salvarEndereco(endereco: EnderecoCliente): Promise<number | null> {
+    const clienteId = this.clienteIdObrigatorio(this.erroEnderecos);
+    if (clienteId === null) return null;
+
+    this.salvandoEndereco.set(true);
+    this.erroEnderecos.set(null);
+    const corpo = {
+      cep: endereco.cep.replace(/\D/g, ''),
+      cidade: endereco.cidade.trim(),
+      uf: endereco.uf.trim().toUpperCase(),
+      bairro: endereco.bairro.trim(),
+      logradouro: endereco.logradouro.trim(),
+      numero: endereco.numero.trim(),
+    };
+
+    try {
+      if (endereco.id_endereco > 0) {
+        await firstValueFrom(
+          this.http.put<void>(
+            `${API_BASE_URL}/clientes/${clienteId}/enderecos/${endereco.id_endereco}`,
+            corpo,
+            REQUISICAO_PRIVADA,
+          ),
+        );
+        this.enderecos.update((enderecos) =>
+          enderecos.map((atual) =>
+            atual.id_endereco === endereco.id_endereco ? { ...atual, ...corpo } : atual,
+          ),
+        );
+        return endereco.id_endereco;
+      }
+
+      const criado = await firstValueFrom(
+        this.http.post<EnderecoCliente>(
+          `${API_BASE_URL}/clientes/${clienteId}/enderecos`,
+          corpo,
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      this.enderecos.update((enderecos) => [...enderecos, criado]);
+      if (this.enderecoSelecionadoId() === null) this.enderecoSelecionadoId.set(criado.id_endereco);
+      return criado.id_endereco;
+    } catch (erro) {
+      this.erroEnderecos.set(this.mensagemErro(erro, 'Não foi possível salvar o endereço.'));
+      return null;
+    } finally {
+      this.salvandoEndereco.set(false);
+    }
+  }
+
+  async removerEndereco(idEndereco: number): Promise<void> {
+    const clienteId = this.clienteIdObrigatorio(this.erroEnderecos);
+    if (clienteId === null) return;
+
+    this.erroEnderecos.set(null);
+    try {
+      await firstValueFrom(
+        this.http.delete<void>(
+          `${API_BASE_URL}/clientes/${clienteId}/enderecos/${idEndereco}`,
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      const enderecos = this.enderecos().filter((item) => item.id_endereco !== idEndereco);
+      this.enderecos.set(enderecos);
+      if (this.enderecoSelecionadoId() === idEndereco) {
+        this.enderecoSelecionadoId.set(enderecos[0]?.id_endereco ?? null);
+      }
+    } catch (erro) {
+      this.erroEnderecos.set(this.mensagemErro(erro, 'Não foi possível remover o endereço.'));
+    }
+  }
+
+  async finalizarCompra(): Promise<Compra | null> {
+    const clienteId = this.clienteIdObrigatorio(this.erroPedidos);
+    if (clienteId === null) return null;
+
     const endereco = this.enderecoSelecionado();
-    const pedido = this.pedidos().find((atual) => atual.id_compra === idCompra);
-    if (!endereco || !pedido || pedido.status !== 'Em-aberto') return false;
-
-    this.pedidos.update((pedidos) =>
-      pedidos.map((atual) =>
-        atual.id_compra === idCompra
-          ? {
-              ...atual,
-              endereco: { ...endereco, id_endereco_compra: idCompra, id_compra: idCompra },
-            }
-          : atual,
-      ),
-    );
-    this.salvarEstado();
-    return true;
-  }
-
-  salvarEndereco(endereco: EnderecoCliente): number {
-    this.sincronizarUsuario();
-    let idSalvo = endereco.id_endereco;
-    let enderecos: EnderecoCliente[];
-
-    if (idSalvo) {
-      enderecos = this.enderecos().map((atual) => (atual.id_endereco === idSalvo ? { ...endereco } : atual));
-    } else {
-      idSalvo = Math.max(0, ...this.enderecos().map((atual) => atual.id_endereco)) + 1;
-      enderecos = [...this.enderecos(), { ...endereco, id_endereco: idSalvo }];
-    }
-
-    this.enderecos.set(enderecos);
-    if (this.enderecoSelecionadoId() === null) this.enderecoSelecionadoId.set(idSalvo);
-    this.salvarEstado();
-    return idSalvo;
-  }
-
-  removerEndereco(idEndereco: number): void {
-    this.sincronizarUsuario();
-    const enderecos = this.enderecos().filter((item) => item.id_endereco !== idEndereco);
-    this.enderecos.set(enderecos);
-    if (this.enderecoSelecionadoId() === idEndereco) {
-      this.enderecoSelecionadoId.set(enderecos[0]?.id_endereco ?? null);
-    }
-    this.salvarEstado();
-  }
-
-  finalizarCompra(idPagamento = 1): Compra | null {
-    this.sincronizarUsuario();
     const itens = this.itensSelecionados();
-    const endereco = this.enderecoSelecionado();
-    if (itens.length === 0 || !endereco) return null;
+    if (!endereco || itens.length === 0) {
+      this.erroPedidos.set('Selecione um endereço e pelo menos um produto para finalizar a compra.');
+      return null;
+    }
 
-    const idCompra = Math.max(Date.now(), ...this.pedidos().map((pedido) => pedido.id_compra + 1));
-    const itensCompra: ItemCompra[] = itens.map((item, indice) => ({
-      id_item: indice + 1,
-      id_compra: idCompra,
-      id_produto: item.produto.id_produto,
+    this.finalizandoCompra.set(true);
+    this.erroPedidos.set(null);
+    try {
+      const compra = await firstValueFrom(
+        this.http.post<Compra>(
+          `${API_BASE_URL}/usuario/${clienteId}/compras`,
+          {
+            id_endereco: endereco.id_endereco,
+            itens: itens.map((item) => ({
+              id_produto: item.produto.id_produto,
+              quantidade: item.quantidade,
+            })),
+            origem_carrinho: true,
+          },
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      this.pedidos.update((pedidos) => [compra, ...pedidos.filter((pedido) => pedido.id_compra !== compra.id_compra)]);
+      this.enderecoSelecionadoId.set(null);
+      await this.carregarCarrinho();
+      await this.carregarProdutos();
+      return compra;
+    } catch (erro) {
+      this.erroPedidos.set(this.mensagemErro(erro, 'Não foi possível finalizar a compra.'));
+      return null;
+    } finally {
+      this.finalizandoCompra.set(false);
+    }
+  }
+
+  async carregarPedidos(): Promise<void> {
+    const clienteId = this.clienteIdObrigatorio(this.erroPedidos);
+    if (clienteId === null) {
+      this.pedidos.set([]);
+      return;
+    }
+
+    this.carregandoPedidos.set(true);
+    this.erroPedidos.set(null);
+    try {
+      const resposta = await firstValueFrom(
+        this.http.get<Compra[]>(`${API_BASE_URL}/usuario/${clienteId}/compras`, REQUISICAO_PRIVADA),
+      );
+      this.pedidos.set(Array.isArray(resposta) ? resposta : []);
+    } catch (erro) {
+      this.pedidos.set([]);
+      this.erroPedidos.set(this.mensagemErro(erro, 'Não foi possível carregar os pedidos.'));
+    } finally {
+      this.carregandoPedidos.set(false);
+    }
+  }
+
+  async carregarPedido(idCompra: number): Promise<Compra | null> {
+    const clienteId = this.clienteIdObrigatorio(this.erroPedidos);
+    if (clienteId === null) return null;
+
+    this.carregandoPedido.set(true);
+    this.erroPedidos.set(null);
+    try {
+      const compra = await firstValueFrom(
+        this.http.get<Compra>(
+          `${API_BASE_URL}/usuario/${clienteId}/compras/${idCompra}`,
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      this.pedidos.update((pedidos) => [
+        compra,
+        ...pedidos.filter((pedido) => pedido.id_compra !== compra.id_compra),
+      ]);
+      return compra;
+    } catch (erro) {
+      this.erroPedidos.set(this.mensagemErro(erro, 'Não foi possível carregar este pedido.'));
+      return null;
+    } finally {
+      this.carregandoPedido.set(false);
+    }
+  }
+
+  async cancelarPedido(idCompra: number): Promise<boolean> {
+    const clienteId = this.clienteIdObrigatorio(this.erroPedidos);
+    if (clienteId === null) return false;
+
+    this.erroPedidos.set(null);
+    try {
+      const compra = await firstValueFrom(
+        this.http.patch<Compra>(
+          `${API_BASE_URL}/usuario/${clienteId}/compras/${idCompra}/cancelamento`,
+          {},
+          REQUISICAO_PRIVADA,
+        ),
+      );
+      this.pedidos.update((pedidos) => [
+        compra,
+        ...pedidos.filter((pedido) => pedido.id_compra !== compra.id_compra),
+      ]);
+      await this.carregarProdutos();
+      return true;
+    } catch (erro) {
+      this.erroPedidos.set(this.mensagemErro(erro, 'Não foi possível cancelar o pedido.'));
+      return false;
+    }
+  }
+
+  private mapearItemCarrinho(item: ItemCarrinhoApi, selecionado: boolean): ItemCarrinho {
+    const produtoExistente = this.produtoPorId(item.id_produto);
+    const urlImagem = item.url_img || produtoExistente?.imagens[0]?.url_img || IMAGEM_PADRAO;
+    const imagens = produtoExistente?.imagens.length
+      ? produtoExistente.imagens
+      : [{ id_img_produto: item.id_produto, id_produto: item.id_produto, url_img: urlImagem, capa: true }];
+    const disponivel = item.status_produto === 'disponivel';
+    const produto: Produto = {
+      id_produto: item.id_produto,
+      nome: item.nome,
+      descricao: produtoExistente?.descricao ?? '',
+      preco_unidade: item.preco_unidade,
+      preco_final_unidade: item.preco_final_unidade,
+      desconto: item.desconto,
+      id_categoria: produtoExistente?.id_categoria ?? 0,
+      estoque: item.estoque,
+      status: disponivel ? 'ativo' : 'inativo',
+      disponivel,
+      imagens,
+    };
+    return {
+      id_item: item.id_item,
+      produto,
       quantidade: item.quantidade,
-      preco_unidade: item.produto.preco_unidade,
-      desconto: item.produto.desconto,
-      preco_total_produto: item.produto.preco_final_unidade * item.quantidade,
-      nome_produto: item.produto.nome,
-      url_img: item.produto.imagens.find((imagem) => imagem.capa)?.url_img ?? item.produto.imagens[0]?.url_img ?? '',
-    }));
-    const resumo = this.resumoCarrinho();
-    const enderecoCompra: EnderecoCompra = {
-      ...endereco,
-      id_endereco_compra: idCompra,
-      id_compra: idCompra,
+      selecionado,
+      indisponivel: !disponivel,
     };
-    const compra: Compra = {
-      id_compra: idCompra,
-      id_cliente: 1,
-      data: this.formatarData(new Date()),
-      status: 'Em-aberto',
-      valor_total: resumo.total,
-      sub_total: resumo.subtotal,
-      valor_frete: 0,
-      id_pagamento: idPagamento,
-      nome_cliente: this.auth.usuario()?.nome ?? 'Cliente',
-      endereco: enderecoCompra,
-      itens: itensCompra,
-    };
-
-    this.pedidos.update((pedidos) => [compra, ...pedidos]);
-    const idsComprados = new Set(itens.map((item) => item.id_item));
-    this.carrinho.update((atuais) => atuais.filter((item) => !idsComprados.has(item.id_item)));
-    this.produtos.update((produtos) => {
-      const novosProdutos = produtos.map((produto) => {
-        const comprado = itens.find((item) => item.produto.id_produto === produto.id_produto);
-        return comprado ? { ...produto, estoque: Math.max(0, produto.estoque - comprado.quantidade) } : produto;
-      });
-      return novosProdutos;
-    });
-    this.atualizarProdutosNoCarrinho();
-    this.salvarEstado();
-    return compra;
   }
 
-  cancelarPedido(idCompra: number): void {
-    this.sincronizarUsuario();
-    const pedido = this.pedidos().find((atual) => atual.id_compra === idCompra);
-    if (!pedido || pedido.status !== 'Em-aberto') return;
+  private clienteIdObrigatorio(erro: WritableSignal<string | null>): number | null {
+    const clienteId = this.idClienteDaSessao();
+    if (clienteId !== null) return clienteId;
 
-    this.pedidos.update((pedidos) =>
-      pedidos.map((pedido) =>
-        pedido.id_compra === idCompra && pedido.status === 'Em-aberto'
-          ? { ...pedido, status: 'Cancelado' }
-          : pedido,
-      ),
-    );
-    this.produtos.update((produtos) => {
-      const produtosAtualizados = produtos.map((produto) => {
-        const itemPedido = pedido.itens.find((item) => item.id_produto === produto.id_produto);
-        return itemPedido ? { ...produto, estoque: produto.estoque + itemPedido.quantidade } : produto;
-      });
-      return produtosAtualizados;
-    });
-    this.atualizarProdutosNoCarrinho();
-    this.salvarEstado();
+    erro.set('A sessão ainda não está conectada à API. Integre o login para usar este recurso.');
+    return null;
   }
 
-  private sincronizarUsuario(): void {
-    const email = this.auth.usuario()?.email ?? null;
-    if (email === this.emailAtivo) return;
-
-    this.emailAtivo = email;
-    const estado = this.lerEstado(email);
-    this.carrinho.set(estado.carrinho);
-    this.enderecos.set(estado.enderecos);
-    this.pedidos.set(estado.pedidos);
-    this.enderecoSelecionadoId.set(estado.enderecoSelecionadoId);
+  private idClienteDaSessao(): number | null {
+    const usuario = this.auth.usuario() as { id_cliente?: unknown } | null;
+    const idCliente = usuario?.id_cliente;
+    return typeof idCliente === 'number' && idCliente > 0 ? idCliente : null;
   }
 
-  private atualizarProdutosNoCarrinho(): void {
-    this.carrinho.update((itens) =>
-      itens.map((item) => {
-        const produto = this.produtoPorId(item.produto.id_produto);
-        if (!produto) return item;
-        return {
-          ...item,
-          produto,
-          indisponivel: produto.status !== 'ativo' || produto.estoque <= 0,
-        };
-      }),
-    );
-  }
-
-  private lerEstado(email: string | null): EstadoLoja {
-    const estadoVazio: EstadoLoja = {
-      carrinho: [],
-      enderecos: email === 'cliente@fishstore.com' ? ENDERECOS_EXEMPLO.map((endereco) => ({ ...endereco })) : [],
-      pedidos: [],
-      enderecoSelecionadoId: email === 'cliente@fishstore.com' ? ENDERECOS_EXEMPLO[0]?.id_endereco ?? null : null,
-    };
-    if (!email || !isPlatformBrowser(this.platformId)) return estadoVazio;
-
-    try {
-      const valor = localStorage.getItem(this.chaveUsuario(email));
-      if (!valor) return estadoVazio;
-      const salvo = JSON.parse(valor) as Partial<EstadoLoja>;
-      const enderecos = Array.isArray(salvo.enderecos) ? salvo.enderecos.filter(this.ehEndereco) : estadoVazio.enderecos;
-      return {
-        carrinho: this.reidratarCarrinho(salvo.carrinho),
-        enderecos,
-        pedidos: Array.isArray(salvo.pedidos) ? (salvo.pedidos as Compra[]) : [],
-        enderecoSelecionadoId:
-          typeof salvo.enderecoSelecionadoId === 'number' &&
-          enderecos.some((endereco) => endereco.id_endereco === salvo.enderecoSelecionadoId)
-            ? salvo.enderecoSelecionadoId
-            : enderecos[0]?.id_endereco ?? null,
-      };
-    } catch {
-      return estadoVazio;
+  private mensagemErro(erro: unknown, fallback: string): string {
+    if (erro instanceof HttpErrorResponse) {
+      if (erro.status === 401) return 'Sua sessão da API expirou. Entre novamente para continuar.';
+      const corpo = erro.error as { mensagem?: unknown } | null;
+      if (typeof corpo?.mensagem === 'string') return corpo.mensagem;
     }
+    return fallback;
   }
 
-  private reidratarCarrinho(valor: unknown): ItemCarrinho[] {
-    if (!Array.isArray(valor)) return [];
-    return valor.flatMap((itemDesconhecido) => {
-      const item = itemDesconhecido as Partial<ItemCarrinho>;
-      const idProduto = item.produto?.id_produto;
-      const produto = typeof idProduto === 'number' ? this.produtos().find((atual) => atual.id_produto === idProduto) : null;
-      if (!produto || typeof item.id_item !== 'number' || typeof item.quantidade !== 'number') return [];
-      const quantidade = Math.max(1, Math.floor(item.quantidade));
-      return [{
-        id_item: item.id_item,
-        produto,
-        quantidade: produto.estoque > 0 ? Math.min(quantidade, produto.estoque) : quantidade,
-        selecionado: item.selecionado === true,
-        indisponivel: produto.status !== 'ativo' || produto.estoque <= 0,
-      }];
-    });
-  }
-
-  private salvarEstado(): void {
-    this.sincronizarUsuario();
-    if (!this.emailAtivo || !isPlatformBrowser(this.platformId)) return;
-
-    try {
-      const estado: EstadoLoja = {
-        carrinho: this.carrinho(),
-        enderecos: this.enderecos(),
-        pedidos: this.pedidos(),
-        enderecoSelecionadoId: this.enderecoSelecionadoId(),
-      };
-      localStorage.setItem(this.chaveUsuario(this.emailAtivo), JSON.stringify(estado));
-    } catch {
-      // Os dados continuam disponiveis em memoria nesta sessao do navegador.
-    }
-  }
-
-  private chaveUsuario(email: string): string {
-    return `fish-store-dados:${encodeURIComponent(email.toLowerCase())}`;
-  }
-
-  private ehEndereco(valor: unknown): valor is EnderecoCliente {
-    if (typeof valor !== 'object' || valor === null) return false;
-    const endereco = valor as Partial<EnderecoCliente>;
-    return (
-      typeof endereco.id_endereco === 'number' &&
-      typeof endereco.cep === 'string' &&
-      typeof endereco.cidade === 'string' &&
-      typeof endereco.uf === 'string' &&
-      typeof endereco.bairro === 'string' &&
-      typeof endereco.logradouro === 'string' &&
-      typeof endereco.numero === 'string'
-    );
-  }
-
-  private formatarData(data: Date): string {
-    const dia = `${data.getDate()}`.padStart(2, '0');
-    const mes = `${data.getMonth() + 1}`.padStart(2, '0');
-    return `${dia}-${mes}-${data.getFullYear()}`;
+  private limparDadosCliente(): void {
+    this.carrinho.set([]);
+    this.enderecos.set([]);
+    this.pedidos.set([]);
+    this.enderecoSelecionadoId.set(null);
+    this.erroCarrinho.set(null);
+    this.erroEnderecos.set(null);
+    this.erroPedidos.set(null);
   }
 }

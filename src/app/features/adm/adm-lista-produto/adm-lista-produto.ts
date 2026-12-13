@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CATEGORIAS_EXEMPLO } from '../../../model/dadosExemplo';
+import { Categoria } from '../../../model/categoria';
 import { Produto } from '../../../model/produto';
 import { BarraBusca } from '../../../shared/barra-busca/barra-busca';
 import { BotaoVoltar } from '../../../shared/botao-voltar/botao-voltar';
@@ -14,7 +14,7 @@ import { CardProduto } from '../../produtos/card-produto/card-produto';
   styleUrl: './adm-lista-produto.css',
 })
 export class AdmListaProduto {
-  protected readonly categorias = CATEGORIAS_EXEMPLO;
+  protected readonly categorias: readonly Categoria[] = [];
   protected readonly produtos: readonly Produto[] = [];
   protected readonly modalCategoriasAberto = signal<boolean>(false);
 }

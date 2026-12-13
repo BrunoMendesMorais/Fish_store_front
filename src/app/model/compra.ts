@@ -7,7 +7,7 @@ export interface Compra {
   id_compra: number;
   id_cliente: number;
   data: string;
-  data_entrega?: string;
+  data_entrega?: string | null;
   status: StatusCompra;
   valor_total: number;
   sub_total: number;

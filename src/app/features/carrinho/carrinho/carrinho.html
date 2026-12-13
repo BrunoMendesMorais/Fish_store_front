@@ -5,25 +5,31 @@
     <section class="caixa-produtos">
       <h1 class="caixa-produtos__titulo">Produtos</h1>
       <div class="coluna">
-        @for (item of itens(); track item.id_item) {
-          <app-item-carrinho
-            modo="selecionavel"
-            [nome]="item.produto.nome"
-            [imagem]="item.produto.imagens[0].url_img"
-            [preco]="item.produto.preco_final_unidade"
-            [precoAntigo]="item.produto.preco_unidade"
-            [quantidade]="item.quantidade"
-            [maximo]="item.produto.estoque"
-            [selecionado]="item.selecionado"
-            [indisponivel]="item.indisponivel"
-            [rotaProduto]="['/produtos', item.produto.id_produto]"
-            (quantidadeAlterada)="atualizarQuantidade(item.id_item, $event)"
-            (selecaoAlterada)="alternarSelecao(item.id_item)"
-            (remover)="remover(item.id_item)"
-          />
-        }
-        @empty {
-          <p class="lista-vazia">Seu carrinho está vazio. <a routerLink="/produtos">Ver produtos</a></p>
+        @if (carregando()) {
+          <p role="status">Carregando carrinho...</p>
+        } @else if (erro(); as mensagemErro) {
+          <p role="alert">{{ mensagemErro }}</p>
+        } @else {
+          @for (item of itens(); track item.id_item) {
+            <app-item-carrinho
+              modo="selecionavel"
+              [nome]="item.produto.nome"
+              [imagem]="item.produto.imagens[0]?.url_img ?? 'images/produtos/produto-vara.png'"
+              [preco]="item.produto.preco_final_unidade"
+              [precoAntigo]="item.produto.preco_unidade"
+              [quantidade]="item.quantidade"
+              [maximo]="item.produto.estoque"
+              [selecionado]="item.selecionado"
+              [indisponivel]="item.indisponivel"
+              [rotaProduto]="['/produtos', item.produto.id_produto]"
+              (quantidadeAlterada)="atualizarQuantidade(item.id_item, $event)"
+              (selecaoAlterada)="alternarSelecao(item.id_item)"
+              (remover)="remover(item.id_item)"
+            />
+          }
+          @empty {
+            <p class="lista-vazia">Seu carrinho está vazio. <a routerLink="/produtos">Ver produtos</a></p>
+          }
         }
       </div>
     </section>

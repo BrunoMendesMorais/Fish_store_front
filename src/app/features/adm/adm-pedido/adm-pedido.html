@@ -4,9 +4,7 @@
 
   <div class="filtros" role="group" aria-label="Filtrar pedidos por status">
     @for (filtro of filtros; track filtro; let primeiro = $first) {
-      <button type="button" [attr.aria-pressed]="primeiro">
-        {{ filtro }}
-      </button>
+      <button type="button" [attr.aria-pressed]="primeiro">{{ filtro }}</button>
     }
   </div>
 
@@ -24,6 +22,8 @@
           }
         </div>
       </section>
+    } @empty {
+      <p class="lista-vazia">Nenhum pedido disponível.</p>
     }
   </div>
 </div>

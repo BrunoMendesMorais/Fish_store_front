@@ -46,26 +46,26 @@
     <h2 class="titulo-secao">Endereços</h2>
 
     <div class="coluna">
-      @for (end of enderecos(); track end.id_endereco) {
-        <app-endereco-card
-          [endereco]="end"
-          [acoes]="true"
-          [rotaEditar]="['/usuario/enderecos', end.id_endereco, 'editar']"
-          (excluir)="removerEndereco(end.id_endereco)"
-        />
-      }
-      @empty {
-        <p class="lista-vazia">Nenhum endereço cadastrado.</p>
+      @if (carregandoEnderecos()) {
+        <p role="status">Carregando endereços...</p>
+      } @else if (erroEnderecos(); as mensagemErro) {
+        <p role="alert">{{ mensagemErro }}</p>
+      } @else {
+        @for (end of enderecos(); track end.id_endereco) {
+          <app-endereco-card
+            [endereco]="end"
+            [acoes]="true"
+            [rotaEditar]="['/usuario/enderecos', end.id_endereco, 'editar']"
+            (excluir)="removerEndereco(end.id_endereco)"
+          />
+        }
+        @empty {
+          <p class="lista-vazia">Nenhum endereço cadastrado.</p>
+        }
       }
     </div>
 
-    <a
-      class="perfil__adicionar"
-      routerLink="/usuario/enderecos/novo"
-      aria-label="Adicionar novo endereço"
-    >
-      +
-    </a>
+    <a class="perfil__adicionar" routerLink="/usuario/enderecos/novo" aria-label="Adicionar novo endereço">+</a>
 
     <div class="perfil__atalhos">
       <a class="perfil__link-discreto" routerLink="/usuario/enderecos">Endereços de entrega</a>
