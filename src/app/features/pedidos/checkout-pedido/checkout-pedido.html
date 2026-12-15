@@ -1,5 +1,8 @@
 <div class="container">
-  <app-botao-voltar class="topo" rota="/carrinho" />
+  <app-botao-voltar
+    class="topo"
+    [rota]="compraDireta() ? '/produtos/' + compraDireta()!.produto.id_produto : '/carrinho'"
+  />
 
   @if (erro(); as mensagemErro) {
     <p role="alert">{{ mensagemErro }}</p>
@@ -27,7 +30,7 @@
       <section class="caixa-produtos">
         <h1 class="caixa-produtos__titulo">Produtos</h1>
         <div class="coluna">
-          @if (carregandoCarrinho()) {
+          @if (carregandoCarrinho() && !compraDireta()) {
             <p role="status">Carregando carrinho...</p>
           } @else {
             @for (item of itens(); track item.id_item) {

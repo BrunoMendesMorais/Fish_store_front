@@ -17,8 +17,9 @@ export class CheckoutPedido implements OnInit {
   private readonly loja = inject(LojaService);
 
   protected readonly enderecoEntrega = this.loja.enderecoSelecionado;
-  protected readonly itens = this.loja.itensSelecionados;
-  protected readonly resumo = this.loja.resumoCarrinho;
+  protected readonly compraDireta = this.loja.compraDireta;
+  protected readonly itens = this.loja.itensCheckout;
+  protected readonly resumo = this.loja.resumoCheckout;
   protected readonly erro = this.loja.erroPedidos;
   protected readonly erroCarrinho = this.loja.erroCarrinho;
   protected readonly erroEnderecos = this.loja.erroEnderecos;
@@ -27,8 +28,10 @@ export class CheckoutPedido implements OnInit {
   protected readonly finalizando = this.loja.finalizandoCompra;
 
   ngOnInit(): void {
-    void this.loja.carregarCarrinho();
     void this.loja.carregarEnderecos();
+    if (!this.loja.compraDireta()) {
+      void this.loja.carregarCarrinho();
+    }
   }
 
   protected async finalizarCompra(): Promise<void> {

@@ -3,27 +3,61 @@
   <h1 class="somente-leitor">Gestão de Produtos</h1>
 
   <app-barra-busca
-    [categorias]="categorias"
+    [categorias]="categorias()"
+    [termoInicial]="termoBusca()"
+    [categoriaAtivaId]="categoriaAtivaId()"
     [mostrarBotaoAdicionar]="true"
-    (abrirCategorias)="modalCategoriasAberto.set(true)"
+    (abrirCategorias)="abrirModalCategorias()"
+    (pesquisarProdutos)="pesquisar($event)"
   />
+
+  <div class="adm-produtos__filtros" role="group" aria-label="Filtrar produtos por status">
+    @for (filtro of filtrosStatus; track filtro.valor) {
+      <button
+        type="button"
+        [attr.aria-pressed]="filtroStatus() === filtro.valor"
+        (click)="selecionarStatus(filtro.valor)"
+      >
+        {{ filtro.rotulo }}
+      </button>
+    }
+  </div>
 
   <a class="adm-produtos__novo" routerLink="/adm/produtos/novo">
     Cadastrar um novo produto
   </a>
 
-  <div class="grade-produtos">
-    @for (produto of produtos; track produto.id_produto) {
-      <app-card-produto
-        [produto]="produto"
-        [rota]="['/adm/produtos', produto.id_produto, 'editar']"
-      />
-    }
-  </div>
+  @if (carregando()) {
+    <p class="lista-vazia" role="status">Carregando produtos...</p>
+  } @else if (erro()) {
+    <div class="estado-lista" role="alert">
+      <p class="alerta-form alerta-form--erro">{{ erro() }}</p>
+      <button class="botao botao--cinza" type="button" (click)="carregarDados()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else {
+    <div class="grade-produtos">
+      @for (produto of produtosFiltrados(); track produto.id_produto) {
+        <app-card-produto
+          [produto]="produto"
+          [rota]="['/adm/produtos', produto.id_produto, 'editar']"
+        />
+      } @empty {
+        <p class="lista-vazia">Nenhum produto encontrado para os filtros informados.</p>
+      }
+    </div>
+  }
 </div>
 
 <app-modal-categorias
   [aberto]="modalCategoriasAberto()"
-  [categorias]="categorias"
-  (fechar)="modalCategoriasAberto.set(false)"
+  [categorias]="categorias()"
+  [salvando]="salvandoCategoria()"
+  [erro]="erroCategoria()"
+  [mensagem]="mensagemCategoria()"
+  (fechar)="fecharModalCategorias()"
+  (criar)="criarCategoria($event)"
+  (editar)="editarCategoria($event)"
+  (excluir)="excluirCategoria($event)"
 />

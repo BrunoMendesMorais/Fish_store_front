@@ -106,6 +106,18 @@ export class AuthService {
       );
   }
 
+  removerImagemPerfil(): Observable<{ link_imagem: null }> {
+    return this.http
+      .delete<{ link_imagem: null }>(`${this.apiUrl}/usuario/perfil/imagem`)
+      .pipe(
+        tap(() => {
+          this.sessaoAtual.update((atual) =>
+            atual ? { ...atual, link_imagem: null } : atual,
+          );
+        }),
+      );
+  }
+
   limparSessaoLocal(): void {
     this.sessaoAtual.set(null);
   }

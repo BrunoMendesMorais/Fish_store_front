@@ -301,6 +301,36 @@ ol {
   color: var(--cor-texto-suave);
 }
 
+.campo__erro {
+  color: var(--cor-erro);
+  font-size: var(--fonte-mini);
+}
+
+.alerta-form {
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-pequeno);
+  font-size: var(--fonte-pequena);
+}
+
+.alerta-form--erro {
+  background: var(--cor-cancelado-fundo);
+  color: var(--cor-erro);
+}
+
+.alerta-form--sucesso {
+  background: var(--cor-sucesso);
+  color: var(--cor-preto);
+}
+
+.estado-lista {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5) 0;
+  text-align: center;
+}
+
 /* ---------- Preços e Status ---------- */
 .preco-antigo {
   color: var(--cor-texto-riscado);

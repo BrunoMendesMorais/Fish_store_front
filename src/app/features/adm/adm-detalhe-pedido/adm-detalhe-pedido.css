@@ -1,3 +1,7 @@
+.adm-detalhe__conteudo {
+  margin-top: var(--espaco-4);
+}
+
 .acoes-pedido {
   display: flex;
   flex-direction: column;

@@ -16,6 +16,7 @@ export class Header {
 
   readonly tipo = input<'cliente' | 'adm'>('cliente');
 
+  protected readonly usuario = this.auth.usuario;
   protected readonly autenticado = this.auth.autenticado;
   protected readonly isAdmin = this.auth.isAdmin;
   protected readonly quantidadeCarrinho = this.loja.quantidadeCarrinho;

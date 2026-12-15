@@ -21,6 +21,7 @@ export class Carrinho implements OnInit {
   protected readonly temItensSelecionados = computed(() => this.loja.itensSelecionados().length > 0);
 
   ngOnInit(): void {
+    this.loja.limparCompraDireta();
     void this.loja.carregarCarrinho();
   }
 

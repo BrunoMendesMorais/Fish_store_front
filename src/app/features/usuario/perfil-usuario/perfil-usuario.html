@@ -11,7 +11,9 @@
             <label class="campo">Telefone<input name="telefone" [(ngModel)]="telefoneEditavel" required></label>
             <div class="perfil__edicao-botoes">
               <button class="botao botao--cinza" type="button" (click)="editandoDados.set(false)">Cancelar</button>
-              <button class="botao botao--preto" type="submit">Salvar dados</button>
+              <button class="botao botao--preto" type="submit" [disabled]="salvandoPerfil()">
+                {{ salvandoPerfil() ? 'Salvando...' : 'Salvar dados' }}
+              </button>
             </div>
           </form>
         } @else {
@@ -25,17 +27,28 @@
       </section>
 
       <div class="perfil__avatar-bloco">
-        <label class="perfil__avatar" title="Alterar foto de perfil">
+        <label class="perfil__avatar" [class.perfil__avatar--foto]="!!usuario.link_imagem" title="Alterar foto de perfil">
           <img [src]="usuario.link_imagem || 'images/icons/usuario.png'" alt="Foto de perfil">
           <input
             class="oculto"
             type="file"
             accept=".jpg,.jpeg,.png,.webp"
             aria-label="Selecionar foto de perfil"
+            [disabled]="enviandoImagem()"
             (change)="alterarImagem($event)"
           >
         </label>
         <span class="texto-auxiliar perfil__avatar-dica">.jpg, .jpeg, .png, .webp até 2 MB</span>
+        @if (usuario.link_imagem) {
+          <button
+            class="perfil__link-discreto"
+            type="button"
+            [disabled]="enviandoImagem()"
+            (click)="removerImagem()"
+          >
+            Remover foto
+          </button>
+        }
       </div>
     </div>
 
