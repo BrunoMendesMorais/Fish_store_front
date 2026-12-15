@@ -31,7 +31,7 @@ interface ItemCarrinhoApi {
   url_img: string;
 }
 
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = 'https://fish-store-5mbx.onrender.com/api';
 const REQUISICAO_PRIVADA = { withCredentials: true };
 const IMAGEM_PADRAO = 'images/produtos/produto-vara.png';
 
